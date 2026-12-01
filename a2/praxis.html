@@ -339,7 +339,7 @@ body:not(.en) .ie{display:none!important}
 @media(hover:hover){.tool:hover .hid,.med:hover .hid{visibility:visible}}
 .tool.locked{filter:grayscale(1);opacity:.4;cursor:default}.lk{position:absolute;top:30%;font-weight:800;font-size:13px}
 .medp{background:linear-gradient(180deg,#fff,#f1f7ff)}
-.medp .mgr{position:absolute;inset:16px 8px 6px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:1fr;gap:2px}
+.medp .mgr{position:absolute;inset:16px 8px 6px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-rows:1fr;gap:2px}
 .med{border-bottom:4px solid #cfdcef;border-radius:8px}
 .scan{position:absolute;left:50%;top:30%;width:230px;transform:translate(-50%,-50%);z-index:8;animation:scan 2.4s ease forwards;pointer-events:none;filter:drop-shadow(0 10px 10px rgba(0,0,0,.3))}
 .scan-zoom{width:170px}
@@ -376,6 +376,12 @@ body:not(.en) .ie{display:none!important}
 #stage.P #hud{height:42px;gap:5px;left:4px;right:4px;top:5px}
 #stage.P .hp{font-size:14px;padding:2px 8px;border-width:2.5px}#stage.P .hp .ci{width:20px;height:20px}
 #stage.P .hb{min-width:38px;height:36px;font-size:16px;padding:0 6px;border-width:2.5px}#stage.P .hb .vv{display:none}
+
+.pbub .sub{font-style:italic;font-size:15px;color:#5f5378;margin-top:2px;line-height:1.2}
+.sube{display:block;font-size:10.5px;font-weight:500;opacity:.7}
+#stage.P .pbub .sub{font-size:12.5px}#stage.P .sube{font-size:9px}
+
+.ml{font-size:11.5px;overflow-wrap:normal;hyphens:auto}.ma{width:54px;height:54px}
 </style>
 </head>
 <body>
@@ -564,6 +570,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 let SAVE={};try{SAVE=JSON.parse(localStorage.getItem('praxis')||'{}')}catch(e){}
 SAVE.stars=SAVE.stars||{};SAVE.coins=SAVE.coins||0;if(SAVE.sound==null)SAVE.sound=true;
 function save(){try{localStorage.setItem('praxis',JSON.stringify(SAVE))}catch(e){}}
+if(!SAVE.subs){SAVE.en=true;SAVE.subs=1;save()} // English subtitles on by default in the doctor game
 const ART_C={der:'#d9506b',die:'#3f7fd6',das:'#2f9e6a'};
 const lab=([a,n])=>`<b style="color:${ART_C[a]}">${a}</b> ${esc(n)}`;
 /* ---------- words ---------- */
@@ -574,6 +581,7 @@ const MEDORDER=['tabletten','husten','nasen','augen','ohren','salbe','pflaster',
 // which tool works on which part
 const TOOLPARTS={thermo:['mund','ohr'],stetho:['brust','bauch','ruecken'],lampe:['hals','mund','ohr','auge','nase'],roentgen:['arm','bein','fuss','hand','kopf','brust']};
 /* ---------- cases ---------- */
+const LINE_EN={"Hatschi! Ich bin erkältet. Ich habe Schnupfen und ich huste viel.": "Achoo! I've got a cold. I have a runny nose and I cough a lot.", "Meine Nase läuft die ganze Zeit und ich muss oft husten.": "My nose runs all the time and I have to cough often.", "Ich habe hohes Fieber. Mir ist so kalt und ich bin sehr müde. Ich kann nicht arbeiten.": "I have a high fever. I'm so cold and very tired. I can't work.", "Ich habe Fieber und Husten. Ich kann nicht zur Arbeit gehen.": "I have a fever and a cough. I can't go to work.", "Mein Hals tut so weh. Ich kann nicht schlucken.": "My throat hurts so much. I can't swallow.", "Ich habe Halsschmerzen. Sprechen tut weh.": "I have a sore throat. Talking hurts.", "Ich habe seit drei Tagen Kopfschmerzen.": "I've had a headache for three days.", "Mein Kopf tut weh. Ich sitze den ganzen Tag am Computer.": "My head hurts. I sit at the computer all day.", "Mein Ohr tut weh. Ich höre nicht gut.": "My ear hurts. I can't hear well.", "Ich habe Ohrenschmerzen, besonders links.": "I have earache, especially on the left.", "Au! Ich bin beim Fußball hingefallen. Mein Bein tut so weh!": "Ouch! I fell playing football. My leg hurts so much!", "Ich bin die Treppe runtergefallen. Mein Bein!": "I fell down the stairs. My leg!", "Ich bin mit dem Fahrrad gefallen. Mein Arm tut weh.": "I fell off my bike. My arm hurts.", "Mein Arm tut weh. Ich kann ihn nicht bewegen.": "My arm hurts. I can't move it.", "Ich habe mich beim Kochen geschnitten. Meine Hand blutet!": "I cut myself while cooking. My hand is bleeding!", "Au! Ein Messer! Meine Hand!": "Ouch! A knife! My hand!", "Ich bin beim Joggen umgeknickt. Mein Fuß ist ganz dick.": "I twisted my ankle jogging. My foot is really swollen.", "Mein Fuß tut weh. Ich kann nicht laufen.": "My foot hurts. I can't walk.", "Mir ist schlecht und mein Bauch tut weh.": "I feel sick and my belly hurts.", "Ich habe Bauchschmerzen. Ich habe gestern zu viel gegessen.": "I have a stomach ache. I ate too much yesterday.", "Mein Zahn tut so weh! Ich kann nicht essen.": "My tooth hurts so much! I can't eat.", "Ich habe Zahnschmerzen, schon seit gestern.": "I've had toothache since yesterday.", "Mein Rücken tut weh. Ich sitze den ganzen Tag im Büro.": "My back hurts. I sit in the office all day.", "Ich habe Rückenschmerzen. Ich habe etwas Schweres getragen.": "I have back pain. I carried something heavy.", "Meine Haut ist ganz rot. Ich war den ganzen Tag am Strand.": "My skin is all red. I was at the beach all day.", "Au! Meine Arme brennen. Ich war zu lange in der Sonne.": "Ouch! My arms are burning. I was in the sun too long.", "Hatschi! Ich muss immer niesen und meine Augen jucken.": "Achoo! I keep sneezing and my eyes itch.", "Im Frühling ist es immer schlimm. Meine Augen sind rot und jucken.": "It's always bad in spring. My eyes are red and itchy.", "Eine Biene hat mich gestochen! Mein Arm ist ganz dick.": "A bee stung me! My arm is really swollen.", "Au! Ein Insekt hat mich in den Arm gestochen.": "Ouch! An insect stung me on the arm.", "Mein Auge ist rot und tut weh. Ich sehe nicht gut.": "My eye is red and hurts. I can't see well.", "Ich habe etwas im Auge. Es tut weh.": "I've got something in my eye. It hurts."};
 // exam: [tool|'tap', part, finding de, finding en, scan]   (lampe on mund also counts for hals)
 const CASES={
  erkaeltung:{de:['Hatschi! Ich bin erkältet. Ich habe Schnupfen und ich huste viel.','Meine Nase läuft die ganze Zeit und ich muss oft husten.'],en:"I've got a cold – runny nose and a cough.",short:'Schnupfen, Husten',
@@ -753,10 +761,10 @@ function buildScene(){
  $('#scene').innerHTML=`<div class="pwall"></div>
  <div class="panel waitp" id="wait"><div class="ptitle2">das Wartezimmer</div><div class="chairs">${[0,1,2].map(i=>`<div class="seat" id="w${i}"></div>`).join('')}</div><button class="big next" id="next">Der Nächste, bitte! <i class="ie">next please</i></button></div>
  <div class="room" id="room"><div class="eyechart"><b>E</b><b>F P</b><b>T O Z</b><b>L P E D</b></div><div class="poster">${sv(`<path d="M50 84 Q14 60 14 36 Q14 18 32 18 Q44 18 50 30 Q56 18 68 18 Q86 18 86 36 Q86 60 50 84Z" fill="#ff7aa2" stroke="${O}" stroke-width="4"/><path d="M26 44 h14 l6 -10 l8 22 l6 -12 h14" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>`)}</div><div class="liege"></div><div class="plant">${sv(`<path d="M30 92 L70 92 L64 60 L36 60Z" fill="#ff9d2e" stroke="${O}" stroke-width="4"/><path d="M50 60 Q30 30 18 34 Q30 50 46 58 M50 60 Q54 24 66 14 Q66 40 54 58 M50 60 Q72 40 84 46 Q72 58 54 60" fill="#5cc28a" stroke="${O}" stroke-width="4"/>`)}</div></div>
- <div class="pbub" id="pbub"></div><div class="patient" id="pat"></div><button class="flip" id="flip">↻ Bitte umdrehen <i class="ie">turn around</i></button>
+ <div class="pbub" id="pbub"></div><div class="patient" id="pat"></div><button class="flip" id="flip">↻ Bitte umdrehen</button>
  <div class="akte" id="akte"></div>
- <div class="panel toolp" id="tools"><div class="ptitle2">die Instrumente</div><div class="tgr">${Object.keys(TOOLS).map(k=>`<div class="tool ${D.tools.includes(k)?'':'locked'}" data-drag="${D.tools.includes(k)?'tool:'+k:''}"><div class="ta">${toolArt(k)}</div><div class="tl ${G.labels?'':'hid'}">${lab(TOOLS[k])}</div>${D.tools.includes(k)?'':'<div class="lk">🔒 Tag 2</div>'}</div>`).join('')}</div></div>
- <div class="panel medp" id="meds"><div class="ptitle2">der Medizinschrank</div><div class="mgr">${MEDORDER.map(k=>`<div class="med" data-drag="med:${k}"><div class="ma">${medArt(k)}</div><div class="ml ${G.labels?'':'hid'}">${lab(MEDS[k])}</div></div>`).join('')}</div></div>`;
+ <div class="panel toolp" id="tools"><div class="ptitle2">die Instrumente</div><div class="tgr">${Object.keys(TOOLS).map(k=>`<div class="tool ${D.tools.includes(k)?'':'locked'}" data-drag="${D.tools.includes(k)?'tool:'+k:''}"><div class="ta">${toolArt(k)}</div><div class="tl ${G.labels?'':'hid'}">${lab(TOOLS[k])}<i class="ie sube">${TOOLS[k][2]}</i></div>${D.tools.includes(k)?'':'<div class="lk">🔒 Tag 2</div>'}</div>`).join('')}</div></div>
+ <div class="panel medp" id="meds"><div class="ptitle2">der Medizinschrank</div><div class="mgr">${MEDORDER.map(k=>`<div class="med" data-drag="med:${k}"><div class="ma">${medArt(k)}</div><div class="ml ${G.labels?'':'hid'}">${lab(MEDS[k])}<i class="ie sube">${MEDS[k][2]}</i></div></div>`).join('')}</div></div>`;
  hud();
 }
 function placeAll(){const L=LAY[LY];pos($('#wait'),L.wait);pos($('#room'),L.room);pos($('#pbub'),L.bub);pos($('#pat'),L.pat);pos($('#flip'),L.flip);pos($('#akte'),L.akte);pos($('#tools'),L.tools);pos($('#meds'),L.meds)}
@@ -772,7 +780,7 @@ function renderPatient(){
  if(!p){el.innerHTML='';bub.innerHTML='';bub.classList.remove('on');$('#flip').style.visibility='hidden';return}
  el.innerHTML=bodySVG(p.look,p.mood,p.st);$('#flip').style.visibility='visible';
  bub.classList.add('on');
- bub.innerHTML=`<div class="bt">${esc(p.line)}</div>${p.say?`<div class="bsay">${p.say}</div>`:''}<div class="bb"><button data-sayp="1">🔊</button>${p.en?`<span class="be">${esc(p.c.en)}</span>`:`<button data-enp="1">EN?</button>`}<div class="pat"><i style="width:${100*p.pat/p.max}%"></i></div></div>`;
+ bub.innerHTML=`<div class="bt">${esc(p.line)}</div>${p.say?`<div class="bsay">${p.say}</div>`:''}${p.en||SAVE.en?`<div class="sub">${esc(LINE_EN[p.line]||p.c.en)}</div>`:''}<div class="bb"><button data-sayp="1">🔊</button>${p.en||SAVE.en?'':`<button data-enp="1">EN?</button>`}<div class="pat"><i style="width:${100*p.pat/p.max}%"></i></div></div>`;
 }
 function renderAkte(){
  const p=G.cur,el=$('#akte');if(!el)return;
@@ -804,7 +812,7 @@ function pSay(html,mood,sp){const p=G.cur;if(!p)return;p.say=html;if(mood)p.mood
 function partPop(part,txt){const el=$('#pat');const d=document.createElement('div');d.className='popt';d.innerHTML=txt;el.appendChild(d);setTimeout(()=>d.remove(),1500)}
 function examine(tool,part){
  const p=G.cur;if(!p)return;const c=p.c;
- if(!tool||tool==='tap'){partPop(part,lab(PARTS[part]))}
+ if(!tool||tool==='tap'){partPop(part,lab(PARTS[part])+`<i class="ie"> – ${PARTS[part][2]}</i>`)}
  if(tool&&tool!=='tap'&&!TOOLPARTS[tool].includes(part)){SFX.bad();
   const m={thermo:'Das Thermometer kommt in den <b>Mund</b> oder ins <b>Ohr</b>. <i class="ie">The thermometer goes in the mouth or the ear.</i>',stetho:'Mit dem Stethoskop hört man die <b>Brust</b>, den <b>Bauch</b> oder den <b>Rücken</b> ab. <i class="ie">Listen to the chest, belly or back.</i>',lampe:'Mit der Lampe schaut man in den <b>Hals</b>, den <b>Mund</b>, ins <b>Ohr</b> oder ins <b>Auge</b>. <i class="ie">Look into throat, mouth, ear or eye.</i>',roentgen:'Röntgen: für <b>Arm</b>, <b>Hand</b>, <b>Bein</b> oder <b>Fuß</b>. <i class="ie">X-ray: arm, hand, leg or foot.</i>'}[tool];hint(m,4500);return}
  const j=c.exam.findIndex((e,k)=>!p.found[k]&&(e[0]===tool||(!tool&&e[0]==='tap')||(tool==='tap'&&e[0]==='tap'))&&(e[1]===part||(e[1]==='hals'&&part==='mund'&&tool==='lampe')||(e[1]==='mund'&&part==='ohr'&&tool==='thermo')));
@@ -845,10 +853,10 @@ function discharge(p){
 function termin(p){
  G.paused=true;const D=G.D;const day=Math.floor(Math.random()*5);
  const mins=D.q?[0,15,30,45]:[0,30];const h=pick([8,9,10,11,14,15,16,17]);const m=pick(mins);
- const phrase=zeitDe(h,m);const ask=pick([`Geht es am ${TAGE[day]} ${phrase}?`,`Am ${TAGE[day]} ${phrase} habe ich Zeit.`,`Kann ich am ${TAGE[day]} ${phrase} kommen?`]);
+ const phrase=zeitDe(h,m);const tEn=`${['Monday','Tuesday','Wednesday','Thursday','Friday'][day]} at ${h>12?h-12:h}:${String(m).padStart(2,'0')} ${h>=12?'pm':'am'}`;const ask=pick([`Geht es am ${TAGE[day]} ${phrase}?`,`Am ${TAGE[day]} ${phrase} habe ich Zeit.`,`Kann ich am ${TAGE[day]} ${phrase} kommen?`]);
  let sd=0,sh=9,sm=0,pm=false;
  const draw=()=>{const hh=(sh%12)+(pm?12:0);
-  $('#modal').innerHTML=`<div class="mbox termin"><div class="ctop"><div class="cwho">${person(p.look,'happy')}</div><div class="cbub"><div class="sm2">Sie: „Kommen Sie bitte <b>${esc(p.c.termin[0])}</b> wieder.“</div><b>${esc(p.name)}: „${esc(ask)}“</b><button class="mini2" id="trep">🔊</button><i class="ie">Set the day and the time on the clock.</i></div></div>
+  $('#modal').innerHTML=`<div class="mbox termin"><div class="ctop"><div class="cwho">${person(p.look,'happy')}</div><div class="cbub"><div class="sm2">Sie: „Kommen Sie bitte <b>${esc(p.c.termin[0])}</b> wieder.“</div><b>${esc(p.name)}: „${esc(ask)}“</b><button class="mini2" id="trep">🔊</button><i class="ie">“${tEn}?” – You: “Please come back ${esc(p.c.termin[1])}.” Set the day and the time on the clock.</i></div></div>
   <div class="tdays">${TAGE.map((t,i)=>`<button class="${i===sd?'on':''}" data-td="${i}">${t}</button>`).join('')}</div>
   <div class="tclock"><div class="cl">${clockSVG(hh,sm)}</div><div class="cctl"><div class="cr"><span>Stunde</span><button data-h="-1">◀</button><button data-h="1">▶</button></div><div class="cr"><span>Minuten</span><button data-m="-15">◀</button><button data-m="15">▶</button></div><div class="cr"><button class="${!pm?'on':''}" data-pm="0">vormittags</button><button class="${pm?'on':''}" data-pm="1">nachmittags</button></div></div></div>
   <div class="cq" id="tq"></div><div class="cbtns"><button class="big" id="tok">📅 Termin eintragen <i class="ie">book it</i></button></div></div>`;
@@ -901,7 +909,7 @@ document.addEventListener('click',e=>{
  if(b.id==='hsnd'||b.id==='tsnd'){SAVE.sound=!SAVE.sound;save();ac();G?hud():title();return}
  if(b.id==='hmus'||b.id==='tmus'){setMusic(!SAVE.music);G?hud():title();return}
  if(b.id==='hvoi'||b.id==='tvoi'){SAVE.voice={gast:'alles',alles:'aus',aus:'gast'}[SAVE.voice];save();G?hud():title();return}
- if(b.id==='hen'||b.id==='ten'){SAVE.en=!SAVE.en;save();document.body.classList.toggle('en',SAVE.en);G?hud():title();return}
+ if(b.id==='hen'||b.id==='ten'){SAVE.en=!SAVE.en;save();document.body.classList.toggle('en',SAVE.en);if(G){hud();renderPatient()}else title();return}
 });
 /* ---------- loop ---------- */
 function loop(ts){
