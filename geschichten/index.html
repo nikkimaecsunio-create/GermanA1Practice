@@ -1,7 +1,8 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="de" translate="no">
 <head>
 <meta charset="utf-8">
+<meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Zehn schaurige Geschichten – A2 Lesebuch</title>
 <meta name="description" content="Zehn schaurige Geschichten aus Deutschland – ein illustriertes A2-Lesebuch mit englischen Untertiteln. Zum Umblättern.">
@@ -51,6 +52,7 @@
 
   footer { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; display: flex; align-items: center; justify-content: center; gap: 12px;
     padding: 6px 12px; padding-bottom: max(6px, env(safe-area-inset-bottom)); background: linear-gradient(0deg, rgba(10,7,5,.85), rgba(10,7,5,0)); }
+  #fit { background: rgba(217,179,106,.22); border-color: var(--gold); }
   .nav { width: 42px; height: 42px; border-radius: 50%; font-size: 20px; justify-content: center; padding: 0; }
   #count { min-width: 120px; text-align: center; font: 600 13px system-ui, sans-serif; color: var(--mute); }
   input[type=range] { width: min(34vw, 300px); accent-color: var(--gold); }
@@ -66,7 +68,6 @@
   .lens .close { position: fixed; top: 10px; right: 12px; z-index: 41; }
   @media (max-width: 640px) {
     header h1, .hide-sm { display: none; }
-    #fitLbl { display: none; }
     #count { min-width: 80px; }
     input[type=range] { display: none; }
   }
@@ -83,7 +84,7 @@
   <select id="toc" aria-label="Kapitel wählen · Jump to chapter">
     <option value="0">Inhalt · Contents</option>
   </select>
-  <button class="btn" id="fit" title="Größe: ganze Seite oder volle Breite · Fit whole page or full width">⤢ <span id="fitLbl">Breite</span></button>
+  <button class="btn" id="fit" title="Eine Seite groß lesen oder ganzes Buch · Read one page large or show the whole book">⤢ <span id="fitLbl">Groß lesen</span></button>
   <button class="btn" id="zoom" title="Seite groß lesen · Read the page large">🔍</button>
   <button class="btn hide-sm" id="sound" aria-pressed="true" title="Blätter-Geräusch an/aus">🔊</button>
   <button class="btn hide-sm" id="fs" title="Vollbild · Fullscreen">⛶</button>
@@ -103,7 +104,7 @@
   <button class="btn close" id="lensClose" aria-label="Schließen · Close">✕ Schließen</button>
   <div id="lensPages"></div>
 </div>
-<div class="hint" id="hint">Klicke auf den Umschlag oder ziehe an einer Ecke, um umzublättern.<small>Click the cover or drag a corner to turn the page. Arrow keys work too.</small></div>
+<div class="hint" id="hint">Klicke auf den Umschlag oder ziehe an einer Ecke, um umzublättern. Text zu klein? Tippe oben auf „⤢ Groß lesen“.<small>Click the cover or drag a corner to turn the page. Text too small? Tap “⤢ Groß lesen” at the top.</small></div>
 
 <script src="js/page-flip.browser.js"></script>
 <script>
@@ -155,16 +156,17 @@
   if (FIT === 'width') document.body.classList.add('fit-width');
   function dims() {
     var vw = window.innerWidth, vh = window.innerHeight;
-    var portrait = vw < 760 && vh > vw;
-    var spreads = portrait ? 1 : 2;
-    var side = portrait ? 8 : 16;
-    var availH = vh - (portrait ? 104 : 92);
-    var byWidth = (vw - side) / spreads;
-    var w = FIT === 'width' ? byWidth : Math.min(byWidth, availH / RATIO);
+    var single = FIT === 'width' || (vw < 760 && vh > vw);
+    var side = vw < 760 ? 8 : 16;
+    var availH = vh - (vw < 760 ? 104 : 92);
+    var w;
+    if (FIT === 'width') w = Math.min(vw - side, 1100);           // one big page, scroll to read
+    else w = Math.min((vw - side) / (single ? 1 : 2), availH / RATIO); // whole book visible
     w = Math.max(200, Math.floor(w));
-    return { w: w, h: Math.floor(w * RATIO), portrait: portrait };
+    return { w: w, h: Math.floor(w * RATIO), portrait: single };
   }
   var D = dims();
+  book.style.width = (D.portrait ? D.w : D.w * 2) + 'px';
   var pf = new St.PageFlip(book, {
     width: D.w, height: D.h, size: 'fixed', showCover: true, usePortrait: D.portrait,
     maxShadowOpacity: 0.55, flippingTime: 950, drawShadow: true, mobileScrollSupport: true,
@@ -205,7 +207,8 @@
     toc.value = sel;
     try { localStorage.setItem('zsg-page', String(i)); } catch (e) {}
   }
-  pf.on('flip', function () { update(); });
+  var stage = document.querySelector('.stage');
+  pf.on('flip', function () { update(); if (FIT === 'width') stage.scrollTo({ top: 0, behavior: 'smooth' }); });
   pf.on('changeOrientation', function () { update(); });
   pf.on('changeState', function (e) { if (e.data === 'flipping' || e.data === 'user_fold') { swish(); hideHint(); } });
 
@@ -237,7 +240,8 @@
   function closeLens() { lens.hidden = true; }
   document.getElementById('zoom').onclick = openLens;
   var fitLbl = document.getElementById('fitLbl');
-  fitLbl.textContent = FIT === 'width' ? 'Ganze Seite' : 'Breite';
+  fitLbl.parentNode.firstChild.textContent = FIT === 'width' ? '📖 ' : '⤢ ';
+  fitLbl.textContent = FIT === 'width' ? 'Buch' : 'Groß lesen';
   document.getElementById('fit').onclick = function () {
     try { localStorage.setItem('zsg-fit', FIT === 'width' ? 'page' : 'width'); localStorage.setItem('zsg-page', String(pf.getCurrentPageIndex())); } catch (e) {}
     location.reload();
@@ -271,7 +275,7 @@
   // ---- hint, resize, restore position
   var hint = document.getElementById('hint'), hinted = false;
   function hideHint() { if (!hinted) { hinted = true; hint.style.opacity = 0; } }
-  setTimeout(hideHint, 9000);
+  setTimeout(hideHint, 12000);
   var rt;
   window.addEventListener('resize', function () {
     clearTimeout(rt);
