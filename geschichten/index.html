@@ -22,12 +22,12 @@
     background: radial-gradient(ellipse at center, rgba(0,0,0,0) 55%, rgba(0,0,0,.65) 100%); }
 
   header { position: fixed; top: 0; left: 0; right: 0; z-index: 20; display: flex; align-items: center; gap: 10px;
-    padding: 8px 14px; padding-top: max(8px, env(safe-area-inset-top)); background: linear-gradient(180deg, rgba(10,7,5,.85), rgba(10,7,5,0)); }
+    padding: 6px 12px; padding-top: max(6px, env(safe-area-inset-top)); background: linear-gradient(180deg, rgba(10,7,5,.85), rgba(10,7,5,0)); }
   header h1 { margin: 0; font: 600 18px/1.1 "Crimson Text", Georgia, serif; letter-spacing: .02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   header h1 small { display: block; font: italic 12px Georgia, serif; color: var(--mute); }
   header .sp { flex: 1; }
   .btn, select { border: 1px solid rgba(217,179,106,.45); background: rgba(20,14,10,.6); color: var(--ink); border-radius: 999px;
-    min-height: 36px; padding: 6px 13px; font: 600 13px system-ui, sans-serif; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+    min-height: 34px; padding: 5px 12px; font: 600 13px system-ui, sans-serif; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
   .btn:hover, select:hover { border-color: var(--gold); }
   .btn:focus-visible, select:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
   select { appearance: none; padding-right: 26px; max-width: 46vw;
@@ -35,7 +35,8 @@
     background-position: calc(100% - 15px) 55%, calc(100% - 10px) 55%; background-size: 5px 5px; background-repeat: no-repeat; }
   select option { background: #1c140e; color: var(--ink); }
 
-  .stage { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; padding: 56px 10px 62px; }
+  .stage { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; padding: 48px 8px 56px; }
+  body.fit-width .stage { align-items: flex-start; overflow-y: auto; overflow-x: hidden; padding-bottom: 80px; }
   .shift { transition: transform .9s cubic-bezier(.3,.7,.2,1); will-change: transform; }
   #book { margin: 0 auto; }
   #book .page { background: #fbf7ee; overflow: hidden; }
@@ -49,8 +50,8 @@
   body.closed-front .stf__block::before, body.closed-back .stf__block::after { display: none; }
 
   footer { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; display: flex; align-items: center; justify-content: center; gap: 12px;
-    padding: 10px 12px; padding-bottom: max(10px, env(safe-area-inset-bottom)); background: linear-gradient(0deg, rgba(10,7,5,.85), rgba(10,7,5,0)); }
-  .nav { width: 46px; height: 46px; border-radius: 50%; font-size: 20px; justify-content: center; padding: 0; }
+    padding: 6px 12px; padding-bottom: max(6px, env(safe-area-inset-bottom)); background: linear-gradient(0deg, rgba(10,7,5,.85), rgba(10,7,5,0)); }
+  .nav { width: 42px; height: 42px; border-radius: 50%; font-size: 20px; justify-content: center; padding: 0; }
   #count { min-width: 120px; text-align: center; font: 600 13px system-ui, sans-serif; color: var(--mute); }
   input[type=range] { width: min(34vw, 300px); accent-color: var(--gold); }
 
@@ -64,7 +65,8 @@
   .lens img { display: block; width: min(100%, 980px); margin: 0 auto 14px; border-radius: 4px; box-shadow: 0 10px 30px rgba(0,0,0,.6); }
   .lens .close { position: fixed; top: 10px; right: 12px; z-index: 41; }
   @media (max-width: 640px) {
-    header h1 small, .hide-sm { display: none; }
+    header h1, .hide-sm { display: none; }
+    #fitLbl { display: none; }
     #count { min-width: 80px; }
     input[type=range] { display: none; }
   }
@@ -81,6 +83,7 @@
   <select id="toc" aria-label="Kapitel wählen · Jump to chapter">
     <option value="0">Inhalt · Contents</option>
   </select>
+  <button class="btn" id="fit" title="Größe: ganze Seite oder volle Breite · Fit whole page or full width">⤢ <span id="fitLbl">Breite</span></button>
   <button class="btn" id="zoom" title="Seite groß lesen · Read the page large">🔍</button>
   <button class="btn hide-sm" id="sound" aria-pressed="true" title="Blätter-Geräusch an/aus">🔊</button>
   <button class="btn hide-sm" id="fs" title="Vollbild · Fullscreen">⛶</button>
@@ -147,17 +150,24 @@
 
   // ---- size the book so a two-page spread fits the screen
   var RATIO = 1637 / 1158;
+  var FIT = 'page';
+  try { FIT = localStorage.getItem('zsg-fit') || 'page'; } catch (e) {}
+  if (FIT === 'width') document.body.classList.add('fit-width');
   function dims() {
-    var vw = window.innerWidth, vh = window.innerHeight - 118;
-    var portrait = vw < 720 && vh > vw;
+    var vw = window.innerWidth, vh = window.innerHeight;
+    var portrait = vw < 760 && vh > vw;
     var spreads = portrait ? 1 : 2;
-    var w = Math.min((vw - 30) / spreads, vh / RATIO, 760);
-    return { w: Math.max(220, Math.floor(w)), h: Math.floor(Math.max(220, w) * RATIO), portrait: portrait };
+    var side = portrait ? 8 : 16;
+    var availH = vh - (portrait ? 104 : 92);
+    var byWidth = (vw - side) / spreads;
+    var w = FIT === 'width' ? byWidth : Math.min(byWidth, availH / RATIO);
+    w = Math.max(200, Math.floor(w));
+    return { w: w, h: Math.floor(w * RATIO), portrait: portrait };
   }
   var D = dims();
   var pf = new St.PageFlip(book, {
     width: D.w, height: D.h, size: 'fixed', showCover: true, usePortrait: D.portrait,
-    maxShadowOpacity: 0.55, flippingTime: 950, drawShadow: true, mobileScrollSupport: false,
+    maxShadowOpacity: 0.55, flippingTime: 950, drawShadow: true, mobileScrollSupport: true,
     showPageCorners: true, autoSize: false
   });
   pf.loadFromHTML(book.querySelectorAll('.page'));
@@ -226,6 +236,12 @@
   }
   function closeLens() { lens.hidden = true; }
   document.getElementById('zoom').onclick = openLens;
+  var fitLbl = document.getElementById('fitLbl');
+  fitLbl.textContent = FIT === 'width' ? 'Ganze Seite' : 'Breite';
+  document.getElementById('fit').onclick = function () {
+    try { localStorage.setItem('zsg-fit', FIT === 'width' ? 'page' : 'width'); localStorage.setItem('zsg-page', String(pf.getCurrentPageIndex())); } catch (e) {}
+    location.reload();
+  };
   document.getElementById('lensClose').onclick = closeLens;
   lens.addEventListener('click', function (e) { if (e.target === lens) closeLens(); });
   book.addEventListener('dblclick', openLens);
@@ -261,7 +277,7 @@
     clearTimeout(rt);
     rt = setTimeout(function () {
       var nd = dims();
-      if (Math.abs(nd.w - D.w) > 30 || nd.portrait !== D.portrait) { try { localStorage.setItem('zsg-page', String(pf.getCurrentPageIndex())); } catch (e) {} location.reload(); }
+      if (Math.abs(nd.w - D.w) > 40 || nd.portrait !== D.portrait) { try { localStorage.setItem('zsg-page', String(pf.getCurrentPageIndex())); } catch (e) {} location.reload(); }
     }, 300);
   });
   window.addEventListener('load', function () {
