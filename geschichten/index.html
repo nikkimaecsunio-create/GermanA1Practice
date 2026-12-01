@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Zehn schaurige Geschichten – A2 Lesebuch</title>
+<meta name="description" content="Zehn schaurige Geschichten aus Deutschland – ein illustriertes A2-Lesebuch mit englischen Untertiteln. Zum Umblättern.">
+<meta name="theme-color" content="#120d0a">
+<link rel="icon" href="pages/001.webp">
+<style>
+  :root { --ink:#f4ead0; --mute:#b9a98a; --gold:#d9b36a; --bar:rgba(18,13,10,.72); }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #120d0a; color: var(--ink);
+    font-family: "Crimson Text", Georgia, "Times New Roman", serif; -webkit-tap-highlight-color: transparent; }
+  /* the desk */
+  .desk { position: fixed; inset: 0;
+    background:
+      radial-gradient(ellipse 70% 60% at 50% 42%, rgba(255,214,150,.22), rgba(0,0,0,0) 70%),
+      repeating-linear-gradient(92deg, rgba(0,0,0,.05) 0 3px, rgba(255,255,255,.015) 3px 7px),
+      linear-gradient(180deg, #3a2618 0%, #2a1a10 55%, #1a100a 100%); }
+  .desk::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(ellipse at center, rgba(0,0,0,0) 55%, rgba(0,0,0,.65) 100%); }
+
+  header { position: fixed; top: 0; left: 0; right: 0; z-index: 20; display: flex; align-items: center; gap: 10px;
+    padding: 8px 14px; padding-top: max(8px, env(safe-area-inset-top)); background: linear-gradient(180deg, rgba(10,7,5,.85), rgba(10,7,5,0)); }
+  header h1 { margin: 0; font: 600 18px/1.1 "Crimson Text", Georgia, serif; letter-spacing: .02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  header h1 small { display: block; font: italic 12px Georgia, serif; color: var(--mute); }
+  header .sp { flex: 1; }
+  .btn, select { border: 1px solid rgba(217,179,106,.45); background: rgba(20,14,10,.6); color: var(--ink); border-radius: 999px;
+    min-height: 36px; padding: 6px 13px; font: 600 13px system-ui, sans-serif; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+  .btn:hover, select:hover { border-color: var(--gold); }
+  .btn:focus-visible, select:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  select { appearance: none; padding-right: 26px; max-width: 46vw;
+    background-image: linear-gradient(45deg, transparent 50%, var(--gold) 50%), linear-gradient(135deg, var(--gold) 50%, transparent 50%);
+    background-position: calc(100% - 15px) 55%, calc(100% - 10px) 55%; background-size: 5px 5px; background-repeat: no-repeat; }
+  select option { background: #1c140e; color: var(--ink); }
+
+  .stage { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; padding: 56px 10px 62px; }
+  .shift { transition: transform .9s cubic-bezier(.3,.7,.2,1); will-change: transform; }
+  #book { margin: 0 auto; }
+  #book .page { background: #fbf7ee; overflow: hidden; }
+  #book .page img { width: 100%; height: 100%; display: block; object-fit: cover; user-select: none; -webkit-user-drag: none; pointer-events: none; }
+  #book .page.hard { background: #1d2437; }
+  /* soft shadow under the book + page-block thickness on the outer edges */
+  .shadow { filter: drop-shadow(0 26px 30px rgba(0,0,0,.55)) drop-shadow(0 6px 8px rgba(0,0,0,.35)); }
+  .stf__block::before, .stf__block::after { content: ""; position: absolute; top: 1.2%; bottom: 1.2%; width: 7px; pointer-events: none; z-index: -1;
+    background: repeating-linear-gradient(90deg, #e9e0cc 0 1px, #cfc3a8 1px 2px); border-radius: 2px; }
+  .stf__block::before { left: -5px; } .stf__block::after { right: -5px; }
+  body.closed-front .stf__block::before, body.closed-back .stf__block::after { display: none; }
+
+  footer { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; display: flex; align-items: center; justify-content: center; gap: 12px;
+    padding: 10px 12px; padding-bottom: max(10px, env(safe-area-inset-bottom)); background: linear-gradient(0deg, rgba(10,7,5,.85), rgba(10,7,5,0)); }
+  .nav { width: 46px; height: 46px; border-radius: 50%; font-size: 20px; justify-content: center; padding: 0; }
+  #count { min-width: 120px; text-align: center; font: 600 13px system-ui, sans-serif; color: var(--mute); }
+  input[type=range] { width: min(34vw, 300px); accent-color: var(--gold); }
+
+  .hint { position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%); z-index: 15; background: var(--bar); border: 1px solid rgba(217,179,106,.4);
+    padding: 8px 16px; border-radius: 999px; font: 14px system-ui, sans-serif; color: var(--ink); text-align: center; transition: opacity .6s; pointer-events: none; }
+  .hint small { display: block; color: var(--mute); font-size: 12px; }
+  .loader { position: fixed; inset: 0; display: grid; place-items: center; z-index: 30; background: #120d0a; transition: opacity .7s; }
+  .loader div { font: italic 20px Georgia, serif; color: var(--mute); }
+  .lens { position: fixed; inset: 0; z-index: 40; background: rgba(8,6,4,.94); overflow-y: auto; padding: 56px 10px 30px; }
+  .lens[hidden] { display: none; }
+  .lens img { display: block; width: min(100%, 980px); margin: 0 auto 14px; border-radius: 4px; box-shadow: 0 10px 30px rgba(0,0,0,.6); }
+  .lens .close { position: fixed; top: 10px; right: 12px; z-index: 41; }
+  @media (max-width: 640px) {
+    header h1 small, .hide-sm { display: none; }
+    #count { min-width: 80px; }
+    input[type=range] { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { .shift { transition: none; } }
+</style>
+</head>
+<body class="closed-front">
+<div class="desk"></div>
+<div class="loader" id="loader"><div>Das Buch wird geöffnet …</div></div>
+
+<header>
+  <h1>Zehn schaurige Geschichten<small>A2 · Deutsch mit englischen Untertiteln</small></h1>
+  <span class="sp"></span>
+  <select id="toc" aria-label="Kapitel wählen · Jump to chapter">
+    <option value="0">Inhalt · Contents</option>
+  </select>
+  <button class="btn" id="zoom" title="Seite groß lesen · Read the page large">🔍</button>
+  <button class="btn hide-sm" id="sound" aria-pressed="true" title="Blätter-Geräusch an/aus">🔊</button>
+  <button class="btn hide-sm" id="fs" title="Vollbild · Fullscreen">⛶</button>
+  <a class="btn" href="Zehn_schaurige_Geschichten_A2.pdf" download title="PDF zum Drucken · PDF for printing">PDF</a>
+</header>
+
+<div class="stage"><div class="shift shadow" id="shift"><div id="book"></div></div></div>
+
+<footer>
+  <button class="btn nav" id="prev" aria-label="Zurück · Previous page">‹</button>
+  <input type="range" id="slider" min="0" value="0" aria-label="Seite · Page">
+  <span id="count">Umschlag</span>
+  <button class="btn nav" id="next" aria-label="Weiter · Next page">›</button>
+</footer>
+
+<div class="lens" id="lens" role="dialog" aria-label="Seite vergrößert · Enlarged page" hidden>
+  <button class="btn close" id="lensClose" aria-label="Schließen · Close">✕ Schließen</button>
+  <div id="lensPages"></div>
+</div>
+<div class="hint" id="hint">Klicke auf den Umschlag oder ziehe an einer Ecke, um umzublättern.<small>Click the cover or drag a corner to turn the page. Arrow keys work too.</small></div>
+
+<script src="js/page-flip.browser.js"></script>
+<script>
+(function () {
+  // ---- page list: hard cover, endpaper, flyleaf, 75 printed pages, endpaper, hard back cover (80 = even)
+  var P = [{ src: 'pages/001.webp', hard: true, label: 'Umschlag' },
+           { src: 'pages/endpaper.webp', hard: true, label: '' },
+           { src: 'pages/flyleaf.webp', label: '' }];
+  for (var n = 2; n <= 76; n++) P.push({ src: 'pages/' + String(n).padStart(3, '0') + '.webp', num: n });
+  P.push({ src: 'pages/endpaper.webp', hard: true, label: '' });
+  P.push({ src: 'pages/back.webp', hard: true, label: 'Rückseite' });
+  var idxOfPrinted = function (n) { return n + 1; };   // printed page n sits at flip index n+1
+
+  var CHAPTERS = [
+    [3, 'Inhalt · Contents'],
+    [4, 'Teil I · Sagen und Legenden'],
+    [5, '1 · Der Pfeifer von Hameln'], [13, '2 · Die Weiße Frau'], [21, '3 · Die Wilde Jagd'],
+    [28, '4 · Der Mönch von Heisterbach'], [35, '5 · Der Klabautermann'],
+    [41, 'Teil II · Unheimliche Orte'],
+    [42, '6 · Der Riese im Nebel'], [48, '7 · Das Licht im Turm'],
+    [55, 'Teil III · Echte Spukfälle'],
+    [56, '8 · Der Scherbengeist'], [63, '9 · Die Lampen von Rosenheim'], [69, '10 · Die Stimme im Spucknapf'],
+    [75, 'Recherche-Notizen · Research notes']];
+
+  var book = document.getElementById('book');
+  P.forEach(function (p, i) {
+    var d = document.createElement('div');
+    d.className = 'page' + (p.hard ? ' hard' : '');
+    if (p.hard) d.setAttribute('data-density', 'hard');
+    var img = document.createElement('img');
+    img.alt = p.num ? ('Seite ' + p.num) : (p.label || '');
+    img.decoding = 'async';
+    if (i < 8) img.src = p.src; else img.setAttribute('data-src', p.src);
+    d.appendChild(img);
+    book.appendChild(d);
+  });
+  function ensureLoaded(center) {
+    var pages = book.querySelectorAll('img[data-src]');
+    for (var k = 0; k < pages.length; k++) {
+      var im = pages[k], i = Array.prototype.indexOf.call(book.querySelectorAll('.page img'), im);
+      if (Math.abs(i - center) <= 8) { im.src = im.getAttribute('data-src'); im.removeAttribute('data-src'); }
+    }
+  }
+
+  // ---- size the book so a two-page spread fits the screen
+  var RATIO = 1637 / 1158;
+  function dims() {
+    var vw = window.innerWidth, vh = window.innerHeight - 118;
+    var portrait = vw < 720 && vh > vw;
+    var spreads = portrait ? 1 : 2;
+    var w = Math.min((vw - 30) / spreads, vh / RATIO, 760);
+    return { w: Math.max(220, Math.floor(w)), h: Math.floor(Math.max(220, w) * RATIO), portrait: portrait };
+  }
+  var D = dims();
+  var pf = new St.PageFlip(book, {
+    width: D.w, height: D.h, size: 'fixed', showCover: true, usePortrait: D.portrait,
+    maxShadowOpacity: 0.55, flippingTime: 950, drawShadow: true, mobileScrollSupport: false,
+    showPageCorners: true, autoSize: false
+  });
+  pf.loadFromHTML(book.querySelectorAll('.page'));
+
+  // ---- toolbar
+  var slider = document.getElementById('slider'), count = document.getElementById('count'),
+      toc = document.getElementById('toc'), shift = document.getElementById('shift');
+  slider.max = P.length - 1;
+  CHAPTERS.forEach(function (c) { var o = document.createElement('option'); o.value = idxOfPrinted(c[0]); o.textContent = c[1]; toc.appendChild(o); });
+
+  function label(i) {
+    var p = P[i];
+    if (pf.getOrientation && pf.getOrientation() === 'landscape' && i > 0 && i < P.length - 1) {
+      var a = i % 2 === 1 ? i : i - 1, b = a + 1;
+      var na = P[a] && P[a].num, nb = P[b] && P[b].num;
+      if (na && nb) return 'Seite ' + na + '–' + nb;
+      if (na || nb) return 'Seite ' + (na || nb);
+      return '';
+    }
+    return p.num ? 'Seite ' + p.num : (p.label || ' ');
+  }
+  function update() {
+    var i = pf.getCurrentPageIndex();
+    slider.value = i;
+    count.textContent = label(i);
+    var landscape = pf.getOrientation() === 'landscape';
+    var front = i === 0, back = i >= P.length - 1;
+    document.body.classList.toggle('closed-front', front);
+    document.body.classList.toggle('closed-back', back);
+    // centre a closed book on the desk
+    shift.style.transform = landscape ? (front ? 'translateX(-25%)' : back ? 'translateX(25%)' : 'none') : 'none';
+    ensureLoaded(i);
+    var sel = '0';
+    CHAPTERS.forEach(function (c) { if (i >= idxOfPrinted(c[0]) - 1) sel = String(idxOfPrinted(c[0])); });
+    toc.value = sel;
+    try { localStorage.setItem('zsg-page', String(i)); } catch (e) {}
+  }
+  pf.on('flip', function () { update(); });
+  pf.on('changeOrientation', function () { update(); });
+  pf.on('changeState', function (e) { if (e.data === 'flipping' || e.data === 'user_fold') { swish(); hideHint(); } });
+
+  document.getElementById('prev').onclick = function () { pf.flipPrev(); };
+  document.getElementById('next').onclick = function () { pf.flipNext(); };
+  slider.oninput = function () { ensureLoaded(+slider.value); pf.turnToPage(+slider.value); update(); };
+  toc.onchange = function () { var t = +toc.value; ensureLoaded(t); if (t) pf.flip(t); };
+  document.addEventListener('keydown', function (e) {
+    if (e.target.tagName === 'SELECT' || e.target.tagName === 'INPUT' || !lens.hidden) return;
+    if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); pf.flipNext(); }
+    if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); pf.flipPrev(); }
+    if (e.key === 'Home') pf.flip(0);
+    if (e.key === 'End') pf.flip(P.length - 1);
+  });
+  document.getElementById('fs').onclick = function () {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen && document.documentElement.requestFullscreen();
+    else document.exitFullscreen && document.exitFullscreen();
+  };
+
+  // ---- magnifier: show the visible page(s) large and scrollable
+  var lens = document.getElementById('lens'), lensPages = document.getElementById('lensPages');
+  function openLens() {
+    var i = pf.getCurrentPageIndex(), list = [i];
+    if (pf.getOrientation() === 'landscape' && i > 0 && i < P.length - 1) { var a = i % 2 === 1 ? i : i - 1; list = [a, a + 1]; }
+    lensPages.innerHTML = '';
+    list.forEach(function (k) { if (P[k]) { var im = new Image(); im.src = P[k].src; im.alt = P[k].num ? 'Seite ' + P[k].num : ''; lensPages.appendChild(im); } });
+    lens.hidden = false; lens.scrollTop = 0; document.getElementById('lensClose').focus();
+  }
+  function closeLens() { lens.hidden = true; }
+  document.getElementById('zoom').onclick = openLens;
+  document.getElementById('lensClose').onclick = closeLens;
+  lens.addEventListener('click', function (e) { if (e.target === lens) closeLens(); });
+  book.addEventListener('dblclick', openLens);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeLens(); });
+
+  // ---- page-turn sound (generated, no file needed)
+  var soundOn = true, ctx = null, sb = document.getElementById('sound');
+  try { soundOn = localStorage.getItem('zsg-sound') !== 'off'; } catch (e) {}
+  sb.textContent = soundOn ? '🔊' : '🔈'; sb.setAttribute('aria-pressed', soundOn);
+  sb.onclick = function () { soundOn = !soundOn; sb.textContent = soundOn ? '🔊' : '🔈'; sb.setAttribute('aria-pressed', soundOn);
+    try { localStorage.setItem('zsg-sound', soundOn ? 'on' : 'off'); } catch (e) {} };
+  var lastSwish = 0;
+  function swish() {
+    if (!soundOn) return;
+    var now = Date.now(); if (now - lastSwish < 400) return; lastSwish = now;
+    try {
+      ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+      var len = 0.45, buf = ctx.createBuffer(1, ctx.sampleRate * len, ctx.sampleRate), d = buf.getChannelData(0);
+      for (var i = 0; i < d.length; i++) { var t = i / d.length; d[i] = (Math.random() * 2 - 1) * Math.pow(Math.sin(Math.PI * t), 2) * (0.6 + 0.4 * Math.sin(t * 40)); }
+      var src = ctx.createBufferSource(); src.buffer = buf;
+      var bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 2600; bp.Q.value = 0.7;
+      var g = ctx.createGain(); g.gain.value = 0.18;
+      src.connect(bp); bp.connect(g); g.connect(ctx.destination); src.start();
+    } catch (e) {}
+  }
+
+  // ---- hint, resize, restore position
+  var hint = document.getElementById('hint'), hinted = false;
+  function hideHint() { if (!hinted) { hinted = true; hint.style.opacity = 0; } }
+  setTimeout(hideHint, 9000);
+  var rt;
+  window.addEventListener('resize', function () {
+    clearTimeout(rt);
+    rt = setTimeout(function () {
+      var nd = dims();
+      if (Math.abs(nd.w - D.w) > 30 || nd.portrait !== D.portrait) { try { localStorage.setItem('zsg-page', String(pf.getCurrentPageIndex())); } catch (e) {} location.reload(); }
+    }, 300);
+  });
+  window.addEventListener('load', function () {
+    var start = 0;
+    try { start = +localStorage.getItem('zsg-page') || 0; } catch (e) {}
+    if (start > 0 && start < P.length) { ensureLoaded(start); pf.turnToPage(start); }
+    update();
+    var L = document.getElementById('loader'); L.style.opacity = 0; setTimeout(function () { L.remove(); }, 800);
+  });
+})();
+</script>
+</body>
+</html>
