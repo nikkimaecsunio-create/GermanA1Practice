@@ -275,6 +275,12 @@ body.dragging,body.dragging *{cursor:grabbing!important}
 @media(max-width:600px){#hint{font-size:13.5px;padding:6px 10px;bottom:6px;border-width:3px}#hint i{font-size:12px}
  .ctop{flex-wrap:wrap}.cwho{width:56px;height:80px}.cnote{width:84px}.cbub{font-size:15px;min-width:180px}.cbub b{font-size:17px}
  .m{width:50px;height:50px}.m.note{width:82px;height:52px}.mbox{padding:12px}.mbox h2{font-size:24px}.rgrid{grid-template-columns:1fr}}
+
+/* English help only when switched on */
+body:not(.en) .ie{display:none!important}
+.trow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0 14px}.trow .bank{margin:0}.bank .sm{font-size:14px;opacity:.7}
+.tset{display:flex;gap:8px;flex-wrap:wrap}.tset .hb{font-size:15px;height:40px}
+.hb .vv{font-size:12px;margin-left:3px;opacity:.75;font-style:normal}
 </style>
 </head>
 <body>
@@ -474,16 +480,89 @@ function zahl(n){if(n<20)return ONES[n];const t=Math.floor(n/10),o=n%10;return o
 function euroDe(v){const e=Math.floor(v+1e-6),c=Math.round((v-e)*100);if(!c)return (e===1?'ein':zahl(e))+' Euro';if(!e)return zahl(c)+' Cent';return (e===1?'ein':zahl(e))+' Euro '+zahl(c)}
 const euro=v=>v.toFixed(2).replace('.',',')+' €';
 
-/* ---------- sound ---------- */
-let AC=null;function ac(){if(!AC)try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}return AC}
-function tone(f,d,type,vol,slide){if(!SAVE.sound)return;const a=ac();if(!a)return;const o=a.createOscillator(),g=a.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,a.currentTime);if(slide)o.frequency.exponentialRampToValueAtTime(slide,a.currentTime+d);g.gain.setValueAtTime(vol||.15,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+d);o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+d)}
-function noise(d,vol,hp){if(!SAVE.sound)return;const a=ac();if(!a)return;const b=a.createBuffer(1,a.sampleRate*d,a.sampleRate),x=b.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=(Math.random()*2-1)*(1-i/x.length);const s=a.createBufferSource();s.buffer=b;const f=a.createBiquadFilter();f.type='highpass';f.frequency.value=hp||1000;const g=a.createGain();g.gain.value=vol||.2;s.connect(f);f.connect(g);g.connect(a.destination);s.start()}
-const SFX={pick:()=>tone(520,.08,'triangle',.12,700),drop:()=>tone(300,.1,'triangle',.14,200),chop:()=>noise(.07,.25,2500),sizzle:()=>noise(.5,.08,3000),ding:()=>{tone(880,.15,'sine',.15);setTimeout(()=>tone(1320,.25,'sine',.13),110)},coin:()=>{tone(988,.08,'square',.06);setTimeout(()=>tone(1319,.2,'square',.06),80)},bad:()=>tone(180,.3,'sawtooth',.08,90),happy:()=>{[523,659,784].forEach((f,i)=>setTimeout(()=>tone(f,.15,'triangle',.12),i*90))},burn:()=>tone(120,.6,'sawtooth',.07,60),door:()=>{tone(660,.1,'sine',.1);setTimeout(()=>tone(990,.18,'sine',.1),120)}};
-/* ---------- speech ---------- */
+/* ---------- sound engine: effects, cooking ambience, music ---------- */
+if(SAVE.music==null)SAVE.music=true;if(!SAVE.voice)SAVE.voice='gast';if(SAVE.en==null)SAVE.en=false;
+let AC=null,MASTER,SFXG,MUSG,AMBG,NOISE=null;
+function ac(){
+ if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();MASTER=AC.createGain();MASTER.gain.value=.9;MASTER.connect(AC.destination);
+  SFXG=AC.createGain();SFXG.connect(MASTER);MUSG=AC.createGain();MUSG.gain.value=SAVE.music?.32:0;MUSG.connect(MASTER);AMBG=AC.createGain();AMBG.connect(MASTER);
+  const b=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate),x=b.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=Math.random()*2-1;NOISE=b;initAmb()}catch(e){AC=null}}
+ if(AC&&AC.state==='suspended')AC.resume();SFXG&&(SFXG.gain.value=SAVE.sound?1:0);AMBG&&(AMBG.gain.value=SAVE.sound?1:0);return AC}
+document.addEventListener('pointerdown',()=>{ac();if(SAVE.music)Music.start()},{capture:true});
+function env(g,t,a,d,v){g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+d)}
+function tone(f,d,type,vol,slide,when,dest){if(!SAVE.sound&&dest!==MUSG)return;const a=ac();if(!a)return;const t=a.currentTime+(when||0);const o=a.createOscillator(),g=a.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);env(g,t,.008,d,vol||.15);o.connect(g);g.connect(dest||SFXG);o.start(t);o.stop(t+d+.05)}
+function nz(d,vol,type,freq,q,when,dest){if(!SAVE.sound&&dest!==MUSG)return;const a=ac();if(!a)return;const t=a.currentTime+(when||0);const s=a.createBufferSource();s.buffer=NOISE;const f=a.createBiquadFilter();f.type=type||'highpass';f.frequency.value=freq||1000;f.Q.value=q||1;const g=a.createGain();env(g,t,.004,d,vol||.2);s.connect(f);f.connect(g);g.connect(dest||SFXG);s.start(t,Math.random());s.stop(t+d+.05)}
+const SFX={
+ click:()=>tone(900,.05,'triangle',.06,1200),
+ pick:()=>{tone(500,.07,'triangle',.12,820);nz(.04,.05,'highpass',4000)},
+ drop:()=>{tone(260,.09,'sine',.18,140);nz(.05,.06,'lowpass',900)},
+ clink:()=>{tone(2100,.12,'triangle',.06);tone(2800,.1,'sine',.05,null,.03)},
+ chop:()=>{nz(.05,.35,'bandpass',2600,1.5);tone(180,.06,'square',.08,90);nz(.03,.2,'highpass',5000,1,.02)},
+ splash:()=>nz(.35,.15,'bandpass',1200,.8),
+ sizzleStart:()=>nz(.6,.18,'highpass',3500),
+ ovenDoor:()=>{tone(140,.18,'square',.06,90);nz(.12,.1,'lowpass',500)},
+ ding:()=>{tone(1318,.5,'sine',.13);tone(1760,.6,'sine',.08,null,.12)},
+ combo:()=>[784,988,1175,1568].forEach((f,i)=>tone(f,.18,'triangle',.08,null,i*.07)),
+ coin:()=>{tone(1976,.09,'square',.05);tone(2637,.35,'square',.05,null,.08)},
+ kaching:()=>{nz(.08,.25,'bandpass',3000,2);tone(2093,.5,'triangle',.1,null,.05);tone(2637,.6,'triangle',.08,null,.12);tone(3136,.7,'sine',.06,null,.2)},
+ bad:()=>{tone(220,.18,'square',.06,160);tone(165,.25,'square',.06,110,.15)},
+ happy:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.13,'triangle',.1,null,i*.07)),
+ angry:()=>{tone(150,.5,'sawtooth',.06,90);nz(.4,.05,'lowpass',400)},
+ burn:()=>{nz(.8,.2,'lowpass',700);tone(110,.7,'sawtooth',.06,55)},
+ trash:()=>{nz(.25,.3,'bandpass',800,.7);tone(120,.2,'square',.06,70,.05)},
+ bell:()=>{tone(1568,.6,'sine',.11);tone(1175,.9,'sine',.1,null,.22);tone(3136,.25,'sine',.03)},
+ step:()=>nz(.05,.08,'lowpass',600),
+ tick:()=>tone(2400,.03,'square',.04),
+ brew:()=>{nz(1.6,.08,'bandpass',900,3);tone(300,.4,'sine',.04,600)},
+ pssh:()=>nz(.5,.12,'highpass',2500),
+ star:(i)=>tone([784,988,1319][i]||1319,.4,'triangle',.12,null),
+ fanfare:()=>[523,659,784,1047,784,1047].forEach((f,i)=>tone(f,i===5?.6:.15,'square',.05,null,i*.12)),
+ pop:()=>tone(700,.08,'sine',.1,1400)
+};
+/* guest babble (cute gibberish voices instead of narrating everything) */
+function babble(n,pitch,mood){if(!SAVE.sound)return;const base=pitch||(220+Math.random()*260);for(let i=0;i<(n||6);i++){const f=base*(mood==='angry'?.7:1)*(1+(Math.random()*.5-.2)+(mood==='happy'?i*.04:0));tone(f,.07,'square',.035,f*(mood==='angry'?.8:1.15),i*.085);tone(f*2,.05,'sine',.03,null,i*.085)}}
+/* cooking ambience: continuous loops that follow what is on the stove */
+const AMB={};
+function initAmb(){
+ const mk=(type,freq,q)=>{const s=AC.createBufferSource();s.buffer=NOISE;s.loop=true;const f=AC.createBiquadFilter();f.type=type;f.frequency.value=freq;f.Q.value=q||1;const g=AC.createGain();g.gain.value=0;s.connect(f);f.connect(g);g.connect(AMBG);s.start();return g};
+ AMB.sizzle=mk('highpass',4200,.7);AMB.whirr=mk('bandpass',700,4);AMB.fire=mk('lowpass',350,.7);
+ const o=AC.createOscillator();o.type='sine';o.frequency.value=58;const g=AC.createGain();g.gain.value=0;o.connect(g);g.connect(AMBG);o.start();AMB.hum=g;
+}
+let ambT={bub:0,crack:0,tick:0};
+function setAmb(name,v){if(!AC||!AMB[name])return;AMB[name].gain.setTargetAtTime(SAVE.sound?v:0,AC.currentTime,.12)}
+function ambience(dt){
+ if(!AC||!G)return;const s=G.st;const live=!G.paused&&!G.ended;
+ const pan=live&&s.pan.item&&s.pan.item!=='burnt';setAmb('sizzle',pan?(s.pan.done?.05:.09)*(1+Math.sin(G.t*9)*.25):0);
+ setAmb('whirr',live&&s.drinks.brew?.09:0);
+ setAmb('hum',live&&s.oven.item&&s.oven.item!=='burnt'?.05:0);
+ const grill=live&&s.grill.item&&s.grill.item!=='burnt';setAmb('fire',grill?.07:0);
+ if(!live)return;
+ ambT.bub-=dt;if(s.pot.items.length&&!s.pot.res&&ambT.bub<=0){tone(140+Math.random()*160,.09,'sine',.07,320+Math.random()*200);ambT.bub=.12+Math.random()*.25}
+ ambT.crack-=dt;if(grill&&ambT.crack<=0){nz(.02,.18,'highpass',3000);ambT.crack=.05+Math.random()*.3}
+ ambT.tick-=dt;const warn=['pan','grill','oven'].some(k=>s[k].done&&s[k].item!=='burnt'&&s[k].t>BURN[k]-4);if(warn&&ambT.tick<=0){SFX.tick();ambT.tick=.35}
+}
+/* background music: a cheerful little café loop */
+const Music={on:false,next:0,step:0,timer:null,
+ start(){if(!SAVE.music||this.on)return;if(!ac())return;this.on=true;this.next=AC.currentTime+.1;this.timer=setInterval(()=>this.tick(),60)},
+ stop(){this.on=false;clearInterval(this.timer)},
+ tick(){const bpm=112,s16=60/bpm/4;while(this.next<AC.currentTime+.25){this.play(this.step,this.next);this.next+=s16;this.step=(this.step+1)%128}},
+ play(st,t){const w=t-AC.currentTime;const bar=Math.floor(st/16)%8,b=st%16;
+  const CH=[[48,55,64],[45,52,60],[41,48,57],[43,50,59],[48,55,64],[45,52,60],[41,48,57],[43,47,55]];const c=CH[bar];const mf=n=>440*Math.pow(2,(n-69)/12);
+  if(b===0||b===8)tone(mf(c[0]-12),.35,'triangle',.18,null,w,MUSG);
+  if(b%4===2)c.forEach(n=>tone(mf(n+12),.12,'triangle',.035,null,w,MUSG));
+  if(b%2===0)nz(.03,b%4===0?.05:.025,'highpass',7000,1,w,MUSG);
+  const MEL=[[76,null,79,null,81,79,76,null,74,null,76,null,72,null,null,null],[72,null,76,null,79,null,76,74,72,null,69,null,72,null,null,null],[77,null,76,null,74,null,72,null,69,null,72,null,74,76,null,null],[74,null,null,72,71,null,74,null,79,null,77,null,74,null,null,null]];
+  const m=MEL[bar%4][b];if(m&&!(bar>=4&&b>12))tone(mf(m),.22,'square',.03,null,w,MUSG),tone(mf(m+12),.12,'sine',.02,null,w,MUSG);
+ }};
+function setMusic(on){SAVE.music=on;save();if(MUSG)MUSG.gain.setTargetAtTime(on?.32:0,AC.currentTime,.2);if(on)Music.start()}
+/* ---------- speech: only the guests talk; everything else is sound ---------- */
 const TTS={ok:'speechSynthesis' in window,v:null};
 function loadV(){try{const vs=speechSynthesis.getVoices().filter(v=>/^de/i.test(v.lang));TTS.v=vs.find(v=>/de-DE/i.test(v.lang)&&/Google|Anna|Helena|Petra|Katja/i.test(v.name))||vs.find(v=>/de-DE/i.test(v.lang))||vs[0]||null}catch(e){}}
 if(TTS.ok){loadV();try{speechSynthesis.onvoiceschanged=loadV}catch(e){}}
-function say(t,o){if(!TTS.ok||!SAVE.sound)return;try{if(!o||!o.queue)speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='de-DE';if(TTS.v)u.voice=TTS.v;u.rate=(o&&o.rate)||.95;u.pitch=(o&&o.pitch)||1;speechSynthesis.speak(u)}catch(e){}}
+// cat: 'tap' = you pressed 🔊 (always) · 'guest' = orders & prices (unless voice off) · 'auto' = narration (only if voice = alles)
+function say(t,o){o=o||{};const cat=o.cat||'tap';if(!TTS.ok)return;if(cat==='guest'&&SAVE.voice==='aus')return;if(cat==='auto'&&SAVE.voice!=='alles')return;
+ try{if(!o.queue)speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='de-DE';if(TTS.v)u.voice=TTS.v;u.rate=o.rate||.95;u.pitch=o.pitch||1;speechSynthesis.speak(u)}catch(e){}}
+const VOICE={gast:['🗣️','Gäste'],alles:['📢','alles'],aus:['🤐','aus']};
 
 /* ---------- layout ---------- */
 const LAY={
@@ -512,7 +591,7 @@ function newGame(d){
   st:{board:{item:null,chop:0},pot:{items:[],prog:0,res:null,t:0},pan:{item:null,prog:0,t:0},grill:{item:null,prog:0,t:0},oven:{item:null,prog:0,t:0},drinks:{item:null,prog:0,brew:null}},
   plates:[[],[],[]],seen:{},labels:SAVE.labels!=null?SAVE.labels:!!D.labels,cashQ:[],mist:0};
  buildScene();placeAll();renderAll();
- hint(`<b>Tag ${d+1}: ${esc(D.de)}</b> – Die Gäste kommen gleich! <i>Guests are coming soon! Tap 📖 for the recipes.</i>`,5000);
+ hint(`<b>Tag ${d+1}: ${esc(D.de)}</b> – Die Gäste kommen gleich! <i class="ie">Guests are coming soon! Tap 📖 for the recipes.</i>`,5000);
  last=0;requestAnimationFrame(loop);
 }
 function seen(k){if(!G)return;G.seen[k]=(G.seen[k]||0)+1;SAVE.words[k]=(SAVE.words[k]||0)+1}
@@ -520,12 +599,12 @@ function seen(k){if(!G)return;G.seen[k]=(G.seen[k]||0)+1;SAVE.words[k]=(SAVE.wor
 /* ---------- scene DOM ---------- */
 function buildScene(){
  const D=G.D,S=$('#scene');
- S.innerHTML=`<div class="wall" style="--sky:${D.sky}"><div class="clock"><i></i><i></i></div><div class="bunting">${Array.from({length:14},(_,i)=>`<span style="--c:${['#ff7aa2','#ffd43b','#5cc28a','#4a8fe0','#ff9d2e'][i%5]}"></span>`).join('')}</div></div>
+ S.innerHTML=`<div class="wall" style="--sky:${D.sky}"><div class="clock"><i class="ie"></i><i class="ie"></i></div><div class="bunting">${Array.from({length:14},(_,i)=>`<span style="--c:${['#ff7aa2','#ffd43b','#5cc28a','#4a8fe0','#ff9d2e'][i%5]}"></span>`).join('')}</div></div>
  <div class="kitchen"></div><div class="counter"></div>
  <div class="menuboard" id="mb"><div class="mbt">Speisekarte</div>${D.menu.map(m=>`<div class="mbi"><span>${esc(DISH[m][0].replace(/^(der|die|das) /,''))}</span><b>${euro(DISH[m][3])}</b></div>`).join('')}</div>
  ${[0,1,2].map(i=>`<div class="cust" id="c${i}" data-drop="cust:${i}"></div>`).join('')}
- ${Object.keys(LAY.L.st).map(k=>`<div class="sta ${D.st.includes(k)||k==='trash'?'':'locked'}" id="s_${k}" data-drop="st:${k}"><div class="sart"></div><div class="sitem" data-drag="st:${k}"></div><div class="bar"><i></i></div><div class="slbl" title="${STATIONS[k][2]}">${STATIONS[k][0]} ${STATIONS[k][1]}</div>${D.st.includes(k)||k==='trash'?'':`<div class="lock">🔒<br>${k==='grill'?'Tag 4':k==='oven'||k==='pan'?'Tag 3':''}</div>`}${k==='drinks'?'<div class="dbtn"><button data-brew="coffee">Kaffee</button><button data-brew="tea">Tee</button></div>':''}</div>`).join('')}
- <div class="pantry" id="pantry"><div class="ptitle">der Kühlschrank <i>fridge</i></div><div class="pgrid">${D.pan.map(k=>`<div class="pit" data-drag="pan:${k}" data-k="${k}"><div class="pa">${art(k)}</div><div class="pl ${G.labels?'':'hid'}">${lbl(k)}</div></div>`).join('')}</div></div>
+ ${Object.keys(LAY.L.st).map(k=>`<div class="sta ${D.st.includes(k)||k==='trash'?'':'locked'}" id="s_${k}" data-drop="st:${k}"><div class="sart"></div><div class="sitem" data-drag="st:${k}"></div><div class="bar"><i class="ie"></i></div><div class="slbl" title="${STATIONS[k][2]}">${STATIONS[k][0]} ${STATIONS[k][1]}</div>${D.st.includes(k)||k==='trash'?'':`<div class="lock">🔒<br>${k==='grill'?'Tag 4':k==='oven'||k==='pan'?'Tag 3':''}</div>`}${k==='drinks'?'<div class="dbtn"><button data-brew="coffee">Kaffee</button><button data-brew="tea">Tee</button></div>':''}</div>`).join('')}
+ <div class="pantry" id="pantry"><div class="ptitle">der Kühlschrank <i class="ie">fridge</i></div><div class="pgrid">${D.pan.map(k=>`<div class="pit" data-drag="pan:${k}" data-k="${k}"><div class="pa">${art(k)}</div><div class="pl ${G.labels?'':'hid'}">${lbl(k)}</div></div>`).join('')}</div></div>
  ${[0,1,2].map(i=>`<div class="plate" id="p${i}" data-drop="plate:${i}"><div class="part">${STA.plate()}</div><div class="pitems" data-drag="plate:${i}"></div><div class="plbl"></div></div>`).join('')}`;
  hud();
 }
@@ -542,7 +621,7 @@ function placeAll(){
 }
 function hud(){
  if(!G)return;
- $('#hud').innerHTML=`<button class="hb" id="hpause" title="Pause">⏸</button><div class="hp day">Tag ${G.d+1}<span class="dn2"> · ${esc(G.D.de)} <i>${esc(G.D.en)}</i></span></div><div class="hp coin"><span class="ci">${coinSVG}</span><b id="hcoins">${euro(G.coins)}</b></div><div class="hp"><span title="served">😊 <b id="hserved">${G.served}</b>/${G.D.n}</span></div><span style="flex:1"></span><button class="hb wide" id="hbook">📖 Rezepte <i>recipes</i></button><button class="hb wide ${G.labels?'on':''}" id="hlab">🏷️ Namen <i>${G.labels?'an':'aus'}</i></button><button class="hb" id="hsnd">${SAVE.sound?'🔊':'🔇'}</button>`;
+ $('#hud').innerHTML=`<button class="hb" id="hpause" title="Pause">⏸</button><div class="hp day">Tag ${G.d+1}<span class="dn2"> · ${esc(G.D.de)} <i class="ie">${esc(G.D.en)}</i></span></div><div class="hp coin"><span class="ci">${coinSVG}</span><b id="hcoins">${euro(G.coins)}</b></div><div class="hp"><span title="served">😊 <b id="hserved">${G.served}</b>/${G.D.n}</span></div><span style="flex:1"></span><button class="hb wide" id="hbook">📖 Rezepte <i class="ie">recipes</i></button><button class="hb wide ${G.labels?'on':''}" id="hlab">🏷️ Namen <i class="ie">${G.labels?'an':'aus'}</i></button><button class="hb" id="hsnd" title="Geräusche">${SAVE.sound?'🔊':'🔇'}</button><button class="hb ${SAVE.music?'on':''}" id="hmus" title="Musik">🎵</button><button class="hb wide" id="hvoi" title="Stimme">${VOICE[SAVE.voice][0]}<i class="vv">${VOICE[SAVE.voice][1]}</i></button><button class="hb ${SAVE.en?'on':''}" id="hen" title="English help">EN</button>`;
 }
 /* ---------- render ---------- */
 function renderStation(k){
@@ -554,7 +633,7 @@ function renderStation(k){
  else if(k==='drinks')sart=STA.drinks();else if(k==='trash')sart=STA.trash();
  el.querySelector('.sart').innerHTML=sart;
  const it=el.querySelector('.sitem');let h='',drag=false,l='';
- if(k==='board'&&s.item){h=`<div class="ia ${s.cut?'':'tapme'}">${art(s.cut?CHOP[s.item]:s.item)}</div>`;drag=!!s.cut;l=s.cut?CHOP[s.item]:s.item;if(!s.cut)h+=`<div class="knife">${sv(`<path d="M10 70 L70 10 L84 24 L26 82 Z" fill="#dfe7f2" stroke="${O}" stroke-width="4" stroke-linejoin="round"/><path d="M70 10 L92 -10" stroke="#7a4a2a" stroke-width="12" stroke-linecap="round"/><path d="M70 10 L92 -10" stroke="${O}" stroke-width="3" stroke-linecap="round" opacity=".3"/>`)}</div><div class="tap">✋ tippen! <i>tap to cut</i> ${'●'.repeat(s.chop)}${'○'.repeat(4-s.chop)}</div>`}
+ if(k==='board'&&s.item){h=`<div class="ia ${s.cut?'':'tapme'}">${art(s.cut?CHOP[s.item]:s.item)}</div>`;drag=!!s.cut;l=s.cut?CHOP[s.item]:s.item;if(!s.cut)h+=`<div class="knife">${sv(`<path d="M10 70 L70 10 L84 24 L26 82 Z" fill="#dfe7f2" stroke="${O}" stroke-width="4" stroke-linejoin="round"/><path d="M70 10 L92 -10" stroke="#7a4a2a" stroke-width="12" stroke-linecap="round"/><path d="M70 10 L92 -10" stroke="${O}" stroke-width="3" stroke-linecap="round" opacity=".3"/>`)}</div><div class="tap">✋ tippen! <i class="ie">tap to cut</i> ${'●'.repeat(s.chop)}${'○'.repeat(4-s.chop)}</div>`}
  if(k==='pot'){if(s.res){h=`<div class="ia small">${art(s.res)}</div>`;drag=true;l=s.res}else if(s.items.length)h=`<div class="ia pot">${s.items.map(x=>`<span>${art(x)}</span>`).join('')}</div>`}
  if(['pan','grill','oven'].includes(k)&&s.item){h=`<div class="ia ${k}">${art(s.item)}</div>`;drag=!!s.done;l=s.item}
  if(k==='drinks'&&s.item){h=`<div class="ia cup">${art(s.item)}</div>`;drag=!s.brew;l=s.brew?'':s.item}
@@ -567,7 +646,7 @@ function renderPlate(i){
  const n=c.length;const posn=[[],[[50,48]],[[34,50],[66,46]],[[30,52],[66,52],[48,30]],[[30,56],[68,56],[34,28],[66,28]]][n]||[];
  box.innerHTML=c.map((k,j)=>`<span style="left:${posn[j][0]}%;top:${posn[j][1]}%;width:${n>2?44:n>1?50:62}%">${art(k)}</span>`).join('');
  box.dataset.drag=n?'plate:'+i:'';box.classList.toggle('can',!!n);
- el.querySelector('.plbl').innerHTML=n?c.map(k=>`<span>${lbl(k)}</span>`).join(''):`<span class="emp">${STATIONS.plate[0]} ${STATIONS.plate[1]} <i>plate</i></span>`;
+ el.querySelector('.plbl').innerHTML=n?c.map(k=>`<span>${lbl(k)}</span>`).join(''):`<span class="emp">${STATIONS.plate[0]} ${STATIONS.plate[1]} <i class="ie">plate</i></span>`;
 }
 function renderAll(){for(const k in G.st)renderStation(k);renderStation('trash');[0,1,2].forEach(renderPlate);[0,1,2].forEach(renderCust)}
 /* ---------- customers ---------- */
@@ -587,18 +666,18 @@ function makeOrder(){
 function spawn(){
  const i=G.cust.findIndex(c=>!c);if(i<0)return false;
  const o=makeOrder();const pat=G.D.pat*(o.items.length>1?1.35:1)*(G.d===0&&G.spawned<2?2:1);
- G.cust[i]={look:randomLook(),o,pat,max:pat,en:false,mood:'neutral',state:'in',id:Math.random()};G.spawned++;
- renderCust(i);SFX.door();const el=$('#c'+i);el.classList.remove('walk');void el.offsetWidth;el.classList.add('walk');
- setTimeout(()=>{if(G&&G.cust[i])say(G.cust[i].o.greet+' '+G.cust[i].o.de,{queue:true})},500);
- if(G.d===0&&G.spawned===1)hint('Der Gast möchte <b>einen Kaffee</b>. Drück auf <b>„Kaffee“</b> an der Kaffeemaschine und zieh die Tasse zum Gast. <i>Press “Kaffee”, then drag the cup to the guest.</i>',12000);
- if(G.d===0&&G.spawned===2)hint('<b>Brötchen mit Käse</b>: Zieh das Brötchen auf das Schneidebrett und tipp zum Schneiden. Dann den Käse. Leg beides auf einen Teller und zieh den Teller zum Gast. <i>Drag → board, tap to cut, put both on a plate, drag the plate to the guest.</i>',16000);
+ G.cust[i]={look:randomLook(),pitch:200+Math.random()*300,o,pat,max:pat,en:false,mood:'neutral',state:'in',id:Math.random()};G.spawned++;
+ renderCust(i);SFX.bell();[0,1,2,3].forEach(k=>setTimeout(SFX.step,150+k*190));const el=$('#c'+i);el.classList.remove('walk');void el.offsetWidth;el.classList.add('walk');
+ setTimeout(()=>{if(G&&G.cust[i]){babble(4,G.cust[i].pitch,'happy');say(G.cust[i].o.greet+' '+G.cust[i].o.de,{cat:'guest',queue:true})}},700);
+ if(G.d===0&&G.spawned===1)hint('Der Gast möchte <b>einen Kaffee</b>. Drück auf <b>„Kaffee“</b> an der Kaffeemaschine und zieh die Tasse zum Gast. <i class="ie">Press “Kaffee”, then drag the cup to the guest.</i>',12000);
+ if(G.d===0&&G.spawned===2)hint('<b>Brötchen mit Käse</b>: Zieh das Brötchen auf das Schneidebrett und tipp zum Schneiden. Dann den Käse. Leg beides auf einen Teller und zieh den Teller zum Gast. <i class="ie">Drag → board, tap to cut, put both on a plate, drag the plate to the guest.</i>',16000);
  return true;
 }
 function renderCust(i){
  const c=G.cust[i],el=$('#c'+i);if(!c){el.innerHTML='';el.className='cust';return}
  el.innerHTML=`<div class="who">${person(c.look,c.mood)}</div><div class="bub"><div class="bt">${esc(c.o.greet)} ${esc(c.o.de)}</div>${c.en?`<div class="be">${esc(c.o.en)}</div>`:''}<div class="bl">${c.o.items.map(x=>`<span class="${x.done?'ok':''}">${x.done?'✓ ':''}${esc(DISH[x.m][0])}</span>`).join('')}</div><div class="bb"><button data-say="${i}" title="nochmal hören">🔊</button>${c.en?'':`<button data-en="${i}" title="English (less tip)">EN?</button>`}<div class="pat"><i style="width:${100*c.pat/c.max}%"></i></div></div></div>${c.say?`<div class="cs">${c.say}</div>`:''}`;
 }
-function custSay(i,html,sp,ms){const c=G.cust[i];if(!c)return;c.say=html;renderCust(i);if(sp)say(sp);clearTimeout(c.sayT);c.sayT=setTimeout(()=>{if(G&&G.cust[i]===c){c.say='';renderCust(i)}},ms||2600)}
+function custSay(i,html,sp,ms){const c=G.cust[i];if(!c)return;c.say=html;renderCust(i);if(sp){if(SAVE.voice==='alles')say(sp,{cat:'auto'});else babble(5,c.pitch,c.mood)}clearTimeout(c.sayT);c.sayT=setTimeout(()=>{if(G&&G.cust[i]===c){c.say='';renderCust(i)}},ms||2600)}
 function custLeave(i,happy){
  const c=G.cust[i];if(!c)return;c.state='out';c.mood=happy?'happy':'angry';renderCust(i);const el=$('#c'+i);el.classList.add('leave');
  setTimeout(()=>{if(G&&G.cust[i]===c){G.cust[i]=null;el.classList.remove('leave','walk');renderCust(i);G.nextSpawn=Math.min(G.nextSpawn,G.t+2.5)}},1300);
@@ -621,7 +700,7 @@ document.addEventListener('pointerdown',e=>{
 document.addEventListener('pointermove',e=>{
  if(!DR)return;if(!DR.moved&&Math.hypot(e.clientX-DR.sx,e.clientY-DR.sy)<6)return;
  if(!DR.moved){DR.moved=true;SFX.pick();const g=document.createElement('div');g.className='dghost';
-  if(DR.p.type==='item'){g.innerHTML=art(DR.p.k)+`<div class="gl">${lbl(DR.p.k)}</div>`;seen(DR.p.k);if(DR.src==='pan')say(nm(DR.p.k),{rate:1})}
+  if(DR.p.type==='item'){g.innerHTML=art(DR.p.k)+`<div class="gl">${lbl(DR.p.k)}</div>`;seen(DR.p.k);if(DR.src==='pan')say(nm(DR.p.k),{rate:1,cat:'auto'})}
   else{g.classList.add('gplate');g.innerHTML=STA.plate()+`<div class="gpi">${DR.p.k.map(k=>`<span>${art(k)}</span>`).join('')}</div>`}
   $('#stage').appendChild(g);DR.el=g;document.body.classList.add('dragging')}
  const [x,y]=stageXY(e);DR.el.style.left=x+'px';DR.el.style.top=y+'px';
@@ -630,7 +709,7 @@ document.addEventListener('pointermove',e=>{
 document.addEventListener('pointerup',e=>{
  if(!DR)return;const d=DR;DR=null;document.body.classList.remove('dragging');document.querySelectorAll('.hot').forEach(h=>h.classList.remove('hot'));
  if(d.el)d.el.remove();if(!d.moved)return;
- const t=dropAt(e);if(t&&canDrop(t,d.p)){doDrop(t,d);SFX.drop()}else if(t&&t.kind==='cust'&&d.p.type==='item'&&!DRINKS.includes(d.p.k)){custSay(t.i,'Bitte auf einem Teller! <i>On a plate, please!</i>','Bitte auf einem Teller!');SFX.bad()}
+ const t=dropAt(e);if(t&&canDrop(t,d.p)){doDrop(t,d);if(t.kind==='st'&&t.id==='board')SFX.drop()}else if(t&&t.kind==='cust'&&d.p.type==='item'&&!DRINKS.includes(d.p.k)){custSay(t.i,'Bitte auf einem Teller! <i class="ie">On a plate, please!</i>','Bitte auf einem Teller!');SFX.bad()}
  else if(t){SFX.bad();wrongHint(t,d.p)}
 });
 document.addEventListener('pointercancel',()=>{if(DR&&DR.el)DR.el.remove();DR=null;document.body.classList.remove('dragging')});
@@ -651,13 +730,13 @@ function canDrop(t,p){
 }
 function wrongHint(t,p){
  const k=p.type==='item'?p.k:null;let m='';
- if(t.kind==='st'&&t.id==='board'&&k)m=G.st.board.item?'Das Schneidebrett ist besetzt. <i>The board is busy.</i>':`${lbl(k)} kann man nicht schneiden. <i>You can't cut that.</i>`;
- else if(t.kind==='st'&&['pot','pan','grill','oven'].includes(t.id)&&!G.D.st.includes(t.id))m='Heute geschlossen 🔒 <i>Not available today.</i>';
- else if(t.kind==='st'&&t.id==='pot'&&k)m=`${lbl(k)} gehört nicht in den Topf. <i>That doesn't go in the pot.</i>`;
- else if(t.kind==='st'&&t.id==='pan'&&k)m=`${lbl(k)} brät man nicht. <i>You don't fry that.</i>`;
- else if(t.kind==='st'&&t.id==='oven')m='In den Ofen: nur Pizza oder Kuchen – auf dem Teller zusammenlegen! <i>Oven: only pizza or cake – build it on a plate first.</i>';
- else if(t.kind==='plate'&&k&&DRINKS.includes(k))m='Getränke bringst du direkt zum Gast. <i>Bring drinks straight to the guest.</i>';
- else if(t.kind==='plate')m='Der Teller ist voll. <i>The plate is full.</i>';
+ if(t.kind==='st'&&t.id==='board'&&k)m=G.st.board.item?'Das Schneidebrett ist besetzt. <i class="ie">The board is busy.</i>':`${lbl(k)} kann man nicht schneiden. <i class="ie">You can't cut that.</i>`;
+ else if(t.kind==='st'&&['pot','pan','grill','oven'].includes(t.id)&&!G.D.st.includes(t.id))m='Heute geschlossen 🔒 <i class="ie">Not available today.</i>';
+ else if(t.kind==='st'&&t.id==='pot'&&k)m=`${lbl(k)} gehört nicht in den Topf. <i class="ie">That doesn't go in the pot.</i>`;
+ else if(t.kind==='st'&&t.id==='pan'&&k)m=`${lbl(k)} brät man nicht. <i class="ie">You don't fry that.</i>`;
+ else if(t.kind==='st'&&t.id==='oven')m='In den Ofen: nur Pizza oder Kuchen – auf dem Teller zusammenlegen! <i class="ie">Oven: only pizza or cake – build it on a plate first.</i>';
+ else if(t.kind==='plate'&&k&&DRINKS.includes(k))m='Getränke bringst du direkt zum Gast. <i class="ie">Bring drinks straight to the guest.</i>';
+ else if(t.kind==='plate')m='Der Teller ist voll. <i class="ie">The plate is full.</i>';
  if(m)hint(m,3500);
 }
 function takeFromSource(d){
@@ -667,13 +746,13 @@ function takeFromSource(d){
 function doDrop(t,d){
  const p=d.p;
  if(t.kind==='st'){const k=t.id;
-  if(k==='trash'){takeFromSource(d);pop($('#s_trash'),'weg! 🗑️');return}
+  if(k==='trash'){takeFromSource(d);SFX.trash();pop($('#s_trash'),'weg! 🗑️');return}
   const s=G.st[k];
-  if(p.type==='plate'){takeFromSource(d);s.item=p.k[0];s.prog=0.0001;s.t=0;s.done=false;renderStation(k);say(nm(p.k[0])+' kommt in den Ofen.');return}
+  if(p.type==='plate'){takeFromSource(d);s.item=p.k[0];s.prog=0.0001;s.t=0;s.done=false;renderStation(k);SFX.ovenDoor();say(nm(p.k[0])+' kommt in den Ofen.',{cat:'auto'});return}
   if(k==='board'){takeFromSource(d);s.item=p.k;s.chop=0;s.cut=false;renderStation(k);return}
-  if(k==='pot'){takeFromSource(d);s.items.push(p.k);s.prog=0.0001;s.t=0;renderStation(k);return}
-  takeFromSource(d);s.item=p.k;s.prog=0.0001;s.t=0;s.done=false;renderStation(k);SFX.sizzle();return}
- if(t.kind==='plate'){takeFromSource(d);const c=G.plates[t.i];c.push(p.k);const key=c.slice().sort().join(',');if(COMBO[key]){G.plates[t.i]=[COMBO[key]];pop($('#p'+t.i),'✨ '+IT[COMBO[key]][1]+'!');say(nm(COMBO[key])+'. Jetzt in den Ofen!');SFX.ding()}renderPlate(t.i);return}
+  if(k==='pot'){takeFromSource(d);SFX.splash();s.items.push(p.k);s.prog=0.0001;s.t=0;renderStation(k);return}
+  takeFromSource(d);s.item=p.k;s.prog=0.0001;s.t=0;s.done=false;renderStation(k);k==='oven'?SFX.ovenDoor():SFX.sizzleStart();return}
+ if(t.kind==='plate'){takeFromSource(d);SFX.clink();const c=G.plates[t.i];c.push(p.k);const key=c.slice().sort().join(',');if(COMBO[key]){G.plates[t.i]=[COMBO[key]];pop($('#p'+t.i),'✨ '+IT[COMBO[key]][1]+'!');say(nm(COMBO[key])+'. Jetzt in den Ofen!',{cat:'auto'});SFX.combo()}renderPlate(t.i);return}
  if(t.kind==='cust')serve(t.i,d);
 }
 function tapOn(e){
@@ -682,14 +761,18 @@ function tapOn(e){
 document.addEventListener('click',e=>{
  if(G&&!G.paused&&e.target.closest('#s_board .sitem')&&G.st.board.item&&!G.st.board.cut){chop();return}
  const b=e.target.closest('button');if(!b)return;
- if(b.dataset.brew&&G&&!G.paused){const s=G.st.drinks;if(s.item){hint('Nimm zuerst die Tasse weg. <i>Take the cup away first.</i>',2500);SFX.bad();return}s.item=b.dataset.brew;s.brew=b.dataset.brew;s.prog=0.0001;renderStation('drinks');say(b.dataset.brew==='coffee'?'Kaffee':'Tee');tone(400,.4,'sine',.05,300);return}
- if(b.dataset.say&&G){const c=G.cust[+b.dataset.say];if(c)say(c.o.de);return}
+ if(b.dataset.brew&&G&&!G.paused){const s=G.st.drinks;if(s.item){hint('Nimm zuerst die Tasse weg. <i class="ie">Take the cup away first.</i>',2500);SFX.bad();return}s.item=b.dataset.brew;s.brew=b.dataset.brew;s.prog=0.0001;renderStation('drinks');SFX.click();SFX.brew();say(b.dataset.brew==='coffee'?'Kaffee':'Tee',{cat:'auto'});return}
+ if(b.dataset.say&&G){const c=G.cust[+b.dataset.say];if(c)say(c.o.de,{cat:'tap'});return}
  if(b.dataset.en&&G){const c=G.cust[+b.dataset.en];if(c){c.en=true;renderCust(+b.dataset.en)}return}
- if(b.id==='hpause')pauseMenu();if(b.id==='hbook')recipeBook();if(b.id==='hsnd'){SAVE.sound=!SAVE.sound;save();hud()}
+ if(b.closest('#hud,#screen,#modal'))SFX.click();
+ if(b.id==='hmus'||b.id==='tmus'){setMusic(!SAVE.music);G?hud():title()}
+ if(b.id==='hvoi'||b.id==='tvoi'){SAVE.voice={gast:'alles',alles:'aus',aus:'gast'}[SAVE.voice];save();if(SAVE.voice!=='aus')say(SAVE.voice==='alles'?'Ich sage alles.':'Nur die Gäste sprechen.',{cat:'tap'});G?hud():title()}
+ if(b.id==='hen'||b.id==='ten'){SAVE.en=!SAVE.en;save();document.body.classList.toggle('en',SAVE.en);G?hud():title()}
+ if(b.id==='hpause')pauseMenu();if(b.id==='hbook')recipeBook();if(b.id==='hsnd'||b.id==='tsnd'){SAVE.sound=!SAVE.sound;save();ac();G?hud():title()}
  if(b.id==='hlab'){G.labels=!G.labels;SAVE.labels=G.labels;save();document.querySelectorAll('.pl').forEach(x=>x.classList.toggle('hid',!G.labels));hud()}
 });
 function chop(){const s=G.st.board;s.chop++;SFX.chop();const el=$('#s_board');el.classList.remove('chopping');void el.offsetWidth;el.classList.add('chopping');
- crumbs(el);if(s.chop>=4){s.cut=true;const k=CHOP[s.item];seen(k);pop(el,'geschnitten! ✂️');say(nm(k).replace(/^\w/,c=>c.toUpperCase())+' ist geschnitten.');SFX.ding()}renderStation('board')}
+ crumbs(el);if(s.chop>=4){s.cut=true;const k=CHOP[s.item];seen(k);pop(el,'geschnitten! ✂️');say(nm(k).replace(/^\w/,c=>c.toUpperCase())+' ist geschnitten.',{cat:'auto'});SFX.pop()}renderStation('board')}
 function crumbs(el){for(let i=0;i<4;i++){const c=document.createElement('i');c.className='crumb';c.style.left=40+Math.random()*30+'%';c.style.setProperty('--dx',(Math.random()*80-40)+'px');el.appendChild(c);setTimeout(()=>c.remove(),600)}}
 function pop(el,txt){const p=document.createElement('div');p.className='popt';p.innerHTML=txt;el.appendChild(p);setTimeout(()=>p.remove(),1400)}
 /* ---------- serving ---------- */
@@ -698,19 +781,19 @@ function serve(i,d){
  const it=c.o.items.find(x=>!x.done&&DISH[x.m][4].slice().sort().join(',')===got);
  if(!it){takeFromSource(d);G.mist++;c.pat=Math.max(1,c.pat-c.max*.15);c.mood='sad';SFX.bad();
   const what=(d.p.type==='plate'?d.p.k:[d.p.k]).map(nm).join(', ');
-  custSay(i,`Das habe ich nicht bestellt! <i>I didn't order that!</i>`,'Das habe ich nicht bestellt!');hint(`Du hast gebracht: <b>${esc(what)}</b>. Lies die Bestellung noch einmal. <i>Read the order again – 📖 shows the recipe.</i>`,4500);setTimeout(()=>{if(G&&G.cust[i]===c&&c.state==='in'){c.mood='neutral';renderCust(i)}},1600);return}
- takeFromSource(d);it.done=true;seen(DISH[it.m][4][0]);c.mood='happy';SFX.happy();
+  custSay(i,`Das habe ich nicht bestellt! <i class="ie">I didn't order that!</i>`,'Das habe ich nicht bestellt!');hint(`Du hast gebracht: <b>${esc(what)}</b>. Lies die Bestellung noch einmal. <i class="ie">Read the order again – 📖 shows the recipe.</i>`,4500);setTimeout(()=>{if(G&&G.cust[i]===c&&c.state==='in'){c.mood='neutral';renderCust(i)}},1600);return}
+ takeFromSource(d);it.done=true;seen(DISH[it.m][4][0]);c.mood='happy';SFX.happy();SFX.clink();
  const th=pick([['Danke!','Thanks!'],['Super, danke!','Great, thanks!'],['Lecker!','Yummy!'],['Perfekt!','Perfect!']]);
- if(c.o.items.every(x=>x.done)){const total=c.o.items.reduce((a,x)=>a+DISH[x.m][3],0);c.state='pay';custSay(i,`${th[0]} Zahlen, bitte! <i>${th[1]} The bill, please!</i>`,th[0]+' Zahlen, bitte!',1800);setTimeout(()=>{if(G&&G.cust[i]===c)payment(i,total)},1100)}
- else{custSay(i,`${th[0]} <i>${th[1]}</i>`,th[0]);setTimeout(()=>{if(G&&G.cust[i]===c&&c.state==='in'){c.mood='neutral';renderCust(i)}},1500)}
+ if(c.o.items.every(x=>x.done)){const total=c.o.items.reduce((a,x)=>a+DISH[x.m][3],0);c.state='pay';custSay(i,`${th[0]} Zahlen, bitte! <i class="ie">${th[1]} The bill, please!</i>`,th[0]+' Zahlen, bitte!',1800);setTimeout(()=>{if(G&&G.cust[i]===c)payment(i,total)},1100)}
+ else{custSay(i,`${th[0]} <i class="ie">${th[1]}</i>`,th[0]);setTimeout(()=>{if(G&&G.cust[i]===c&&c.state==='in'){c.mood='neutral';renderCust(i)}},1500)}
 }
 function tipFor(c){const r=c.pat/c.max;let t=r>.66?2:r>.33?1:0.5;if(c.en)t/=2;return Math.round(t*10)/10}
 function payment(i,total){
  const c=G.cust[i];if(!c)return;const tip=tipFor(c);
- if(!G.D.cash){finishPay(i,total,tip);hint(`Das macht <b>${euro(total)}</b> – ${esc(euroDe(total))}. <i>That's ${euro(total)}.</i>`,3500);say('Das macht '+euroDe(total)+'.');return}
+ if(!G.D.cash){finishPay(i,total,tip);hint(`Das macht <b>${euro(total)}</b> – ${esc(euroDe(total))}. <i class="ie">That's ${euro(total)}.</i>`,3500);say('Das macht '+euroDe(total)+'.',{cat:'guest'});return}
  G.cashQ.push({i,total,tip});if(!G.cashOpen)nextCash();
 }
-function finishPay(i,total,tip){const c=G.cust[i];G.coins+=total+tip;G.tips+=tip;G.served++;SFX.coin();flyCoins(i);$('#hcoins')&&($('#hcoins').textContent=euro(G.coins));$('#hserved')&&($('#hserved').textContent=G.served);custLeave(i,true);say('Tschüss! Bis bald!',{queue:true})}
+function finishPay(i,total,tip){const c=G.cust[i];G.coins+=total+tip;G.tips+=tip;G.served++;SFX.coin();flyCoins(i);$('#hcoins')&&($('#hcoins').textContent=euro(G.coins));$('#hserved')&&($('#hserved').textContent=G.served);custLeave(i,true);SFX.kaching();setTimeout(()=>babble(4,c&&c.pitch,'happy'),400)}
 function flyCoins(i){const el=$('#c'+i);for(let k=0;k<5;k++){const c=document.createElement('div');c.className='flycoin';c.innerHTML=coinSVG;c.style.animationDelay=k*.07+'s';el.appendChild(c);setTimeout(()=>c.remove(),1200)}}
 /* ---------- cash register ---------- */
 function nextCash(){
@@ -720,41 +803,41 @@ function nextCash(){
  const notes=[5,10,20,50].filter(n=>n>=q.total);const given=q.total%5===0&&Math.random()<.25?q.total:notes[Math.random()<.6?0:Math.min(1,notes.length-1)];
  const change=Math.round((given-q.total)*100)/100;let tray=[];
  const draw=()=>{const sum=Math.round(tray.reduce((a,b)=>a+b,0)*100)/100;
-  $('#modal').innerHTML=`<div class="mbox cash"><div class="ctop"><div class="cwho">${person(c.look,'happy')}</div><div class="cbub"><b>Das macht ${euro(q.total)}.</b> <span class="sm">${esc(euroDe(q.total))}</span><br>Gast: „Hier sind ${esc(zahl(given))} Euro.“ <i>Here are ${given} euros.</i></div><div class="cnote">${money(given)}</div></div>
-  <div class="rcpt">${c.o.items.map(x=>`<div><span>${esc(DISH[x.m][0])}</span><b>${euro(DISH[x.m][3])}</b></div>`).join('')}<div class="tot"><span>Summe <i>total</i></span><b>${euro(q.total)}</b></div><div><span>gegeben <i>given</i></span><b>${euro(given)}</b></div></div>
-  <p class="cq">Wie viel Wechselgeld? Gib das Geld zurück! <i>How much change? Give it back by tapping coins.</i></p>
+  $('#modal').innerHTML=`<div class="mbox cash"><div class="ctop"><div class="cwho">${person(c.look,'happy')}</div><div class="cbub"><b>Das macht ${euro(q.total)}.</b> <span class="sm">${esc(euroDe(q.total))}</span><br>Gast: „Hier sind ${esc(zahl(given))} Euro.“ <i class="ie">Here are ${given} euros.</i></div><div class="cnote">${money(given)}</div></div>
+  <div class="rcpt">${c.o.items.map(x=>`<div><span>${esc(DISH[x.m][0])}</span><b>${euro(DISH[x.m][3])}</b></div>`).join('')}<div class="tot"><span>Summe <i class="ie">total</i></span><b>${euro(q.total)}</b></div><div><span>gegeben <i class="ie">given</i></span><b>${euro(given)}</b></div></div>
+  <p class="cq">Wie viel Wechselgeld? Gib das Geld zurück! <i class="ie">How much change? Give it back by tapping coins.</i></p>
   <div class="tray">${tray.length?tray.map((v,j)=>`<button class="m ${v>=5?'note':''}" data-rm="${j}">${money(v)}</button>`).join(''):'<span class="emp">leer · empty</span>'}<div class="tsum">${euro(sum)}</div></div>
   <div class="drawer">${[10,5,2,1,.5,.2,.1].map(v=>`<button class="m ${v>=5?'note':''}" data-add="${v}">${money(v)}</button>`).join('')}</div>
-  <div class="cbtns"><button class="big ghost" id="cclr">↺ leeren <i>clear</i></button><button class="big" id="cok">Fertig! <i>done</i></button></div></div>`;
+  <div class="cbtns"><button class="big ghost" id="cclr">↺ leeren <i class="ie">clear</i></button><button class="big" id="cok">Fertig! <i class="ie">done</i></button></div></div>`;
   $('#modal').classList.add('on');
   $('#modal').onclick=e=>{const b=e.target.closest('button');if(!b)return;
    if(b.dataset.add){tray.push(+b.dataset.add);SFX.coin();draw();return}
    if(b.dataset.rm){tray.splice(+b.dataset.rm,1);draw();return}
    if(b.id==='cclr'){tray=[];draw();return}
    if(b.id==='cok'){const s=Math.round(tray.reduce((a,b)=>a+b,0)*100)/100;
-    if(Math.abs(s-change)<.001){$('#modal').classList.remove('on');$('#modal').onclick=null;say(change?'Hier sind '+euroDe(change)+' zurück. Danke!':'Stimmt so. Danke!');finishPay(q.i,q.total,q.tip);hint(`Richtig! ${euro(given)} − ${euro(q.total)} = <b>${euro(change)}</b> (${esc(euroDe(change)||'null')}) <i>Correct change!</i>`,3500);setTimeout(nextCash,400)}
-    else{SFX.bad();G.mist++;const msg=s<change?`Das ist zu wenig! Ich bekomme noch ${euro(Math.round((change-s)*100)/100)}.`:`Das ist zu viel!`;say(msg);$('.cq').innerHTML=`<b style="color:#e0607a">${esc(msg)}</b> <i>${s<change?'Too little!':'Too much!'} ${euro(given)} − ${euro(q.total)} = ?</i>`}}};
+    if(Math.abs(s-change)<.001){$('#modal').classList.remove('on');$('#modal').onclick=null;say(change?'Hier sind '+euroDe(change)+' zurück. Danke!':'Stimmt so. Danke!',{cat:'auto'});finishPay(q.i,q.total,q.tip);hint(`Richtig! ${euro(given)} − ${euro(q.total)} = <b>${euro(change)}</b> (${esc(euroDe(change)||'null')}) <i class="ie">Correct change!</i>`,3500);setTimeout(nextCash,400)}
+    else{SFX.bad();G.mist++;const msg=s<change?`Das ist zu wenig! Ich bekomme noch ${euro(Math.round((change-s)*100)/100)}.`:`Das ist zu viel!`;say(msg,{cat:'guest'});$('.cq').innerHTML=`<b style="color:#e0607a">${esc(msg)}</b> <i class="ie">${s<change?'Too little!':'Too much!'} ${euro(given)} − ${euro(q.total)} = ?</i>`}}};
  };
- say('Das macht '+euroDe(q.total)+'. Hier sind '+zahl(given)+' Euro.');draw();
+ SFX.pop();say('Das macht '+euroDe(q.total)+'. Hier sind '+zahl(given)+' Euro.',{cat:'guest'});draw();
 }
 /* ---------- loop ---------- */
 let last=0;
 const COOK={pot:6,pan:5,grill:6,oven:7,drinks:2.5},BURN={pan:9,grill:10,oven:12};
 function loop(ts){
  if(!G||G.ended)return;requestAnimationFrame(loop);
- const dt=last?Math.min(.1,(ts-last)/1000):0;last=ts;if(G.paused)return;G.t+=dt;
+ const dt=last?Math.min(.1,(ts-last)/1000):0;last=ts;ambience(dt);if(G.paused)return;G.t+=dt;
  for(const k of ['pot','pan','grill','oven','drinks']){const s=G.st[k];const el=$('#s_'+k);const bar=el&&el.querySelector('.bar i');
-  if(k==='pot'&&s.items.length&&!s.res){s.prog+=dt/COOK.pot;if(s.prog>=1){const key=s.items.slice().sort().join(',');s.res=BOIL[key]||'mush';s.items=[];s.prog=1;seen(s.res);if(s.res==='mush'){pop(el,'Igitt! 🤢');say('Igitt! Das ist Matsch.')}else{pop(el,'gekocht! ♨️');say(nm(s.res).replace(/^\w/,c=>c.toUpperCase())+' ist gekocht.');SFX.ding()}renderStation(k)}}
-  else if(k==='drinks'&&s.brew){s.prog+=dt/COOK.drinks;if(s.prog>=1){s.brew=null;s.prog=0;renderStation(k);SFX.ding();pop(el,'fertig! ☕')}}
+  if(k==='pot'&&s.items.length&&!s.res){s.prog+=dt/COOK.pot;if(s.prog>=1){const key=s.items.slice().sort().join(',');s.res=BOIL[key]||'mush';s.items=[];s.prog=1;seen(s.res);if(s.res==='mush'){pop(el,'Igitt! 🤢');say('Igitt! Das ist Matsch.',{cat:'auto'});SFX.bad()}else{pop(el,'gekocht! ♨️');say(nm(s.res).replace(/^\w/,c=>c.toUpperCase())+' ist gekocht.',{cat:'auto'});SFX.ding()}renderStation(k)}}
+  else if(k==='drinks'&&s.brew){s.prog+=dt/COOK.drinks;if(s.prog>=1){s.brew=null;s.prog=0;renderStation(k);SFX.pssh();SFX.ding();pop(el,'fertig! ☕')}}
   else if(['pan','grill','oven'].includes(k)&&s.item&&s.item!=='burnt'){
-   if(!s.done){s.prog+=dt/COOK[k];if(s.prog>=1){const map=k==='pan'?FRY:k==='grill'?GRILL:BAKE;s.item=map[s.item]||s.item;s.done=true;s.t=0;seen(s.item);const v=k==='pan'?VERB.fry:k==='grill'?VERB.grill:VERB.bake;pop(el,v[1]+'! ✨');say(nm(s.item).replace(/^\w/,c=>c.toUpperCase())+' ist '+v[1]+'.');SFX.ding();renderStation(k)}}
-   else{s.t+=dt;el.classList.toggle('warn',s.t>BURN[k]-4);if(s.t>BURN[k]){s.item='burnt';s.done=true;el.classList.remove('warn');pop(el,'verbrannt! 🔥');say('Oh nein! Das Essen ist verbrannt.');SFX.burn();renderStation(k)}}}
+   if(!s.done){s.prog+=dt/COOK[k];if(s.prog>=1){const map=k==='pan'?FRY:k==='grill'?GRILL:BAKE;s.item=map[s.item]||s.item;s.done=true;s.t=0;seen(s.item);const v=k==='pan'?VERB.fry:k==='grill'?VERB.grill:VERB.bake;pop(el,v[1]+'! ✨');say(nm(s.item).replace(/^\w/,c=>c.toUpperCase())+' ist '+v[1]+'.',{cat:'auto'});SFX.ding();renderStation(k)}}
+   else{s.t+=dt;el.classList.toggle('warn',s.t>BURN[k]-4);if(s.t>BURN[k]){s.item='burnt';s.done=true;el.classList.remove('warn');pop(el,'verbrannt! 🔥');say('Oh nein! Das Essen ist verbrannt.',{cat:'auto'});SFX.burn();renderStation(k)}}}
   if(bar){const v=k==='pot'?(s.res?0:s.prog):(k==='drinks'?(s.brew?s.prog:0):(s.done?0:s.prog));bar.style.width=Math.min(100,v*100)+'%';bar.parentNode.style.opacity=v>0&&v<1?1:0}
  }
  // customers
  G.cust.forEach((c,i)=>{if(!c||c.state!=='in')return;c.pat-=dt;const bar=$('#c'+i+' .pat i');if(bar){const r=c.pat/c.max;bar.style.width=Math.max(0,r*100)+'%';bar.style.background=r>.5?'#5cc28a':r>.25?'#ffb02e':'#ff5a3c'}
   if(c.pat<c.max*.25&&c.mood==='neutral'){c.mood='sad';renderCust(i)}
-  if(c.pat<=0){G.lost++;c.mood='angry';custSay(i,'Das dauert zu lange! Tschüss! <i>This takes too long! Bye!</i>','Das dauert zu lange! Tschüss!');SFX.bad();setTimeout(()=>custLeave(i,false),900);c.state='angry'}});
+  if(c.pat<=0){G.lost++;c.mood='angry';custSay(i,'Das dauert zu lange! Tschüss! <i class="ie">This takes too long! Bye!</i>','Das dauert zu lange! Tschüss!');SFX.angry();setTimeout(()=>custLeave(i,false),900);c.state='angry'}});
  // spawn
  if(G.spawned<G.D.n&&G.t>=G.nextSpawn){if(spawn())G.nextSpawn=G.t+(G.d===0&&G.spawned<3?14:Math.max(8,18-G.d*1.6)+Math.random()*6);else G.nextSpawn=G.t+1}
  if(G.spawned>=G.D.n&&G.cust.every(c=>!c)&&!G.cashOpen)endDay();
@@ -763,49 +846,50 @@ function loop(ts){
 let hintT;function hint(h,ms){const el=$('#hint');el.innerHTML=h;el.classList.add('on');clearTimeout(hintT);hintT=setTimeout(()=>el.classList.remove('on'),ms||3000)}
 function recipeBook(focus){
  if(!G)return;G.paused=true;const D=G.D;
- $('#modal').innerHTML=`<div class="mbox book"><div class="mh"><h2>📖 Rezeptbuch</h2><i>Recipe book – ${esc(D.en)}</i><button class="x" id="mx">✕</button></div><div class="rgrid">${D.menu.map(m=>{const d=DISH[m];return `<div class="rc ${focus===m?'focus':''}"><div class="ra">${d[4].map(k=>`<span>${art(k)}</span>`).join('')}</div><div class="rt"><b>${esc(d[0])}</b> <span class="pr">${euro(d[3])}</span><div class="en">${esc(d[2])}</div><ol>${d[5].map(s=>`<li>${esc(s[0])}<i>${esc(s[1])}</i></li>`).join('')}</ol><button class="say" data-sayt="${esc(d[0]+'. '+d[5].map(s=>s[0]).join(' '))}">🔊</button></div></div>`}).join('')}</div>
- <div class="verbs"><b>Verben in der Küche</b> <i>kitchen verbs</i>: ${Object.values(VERB).map(v=>`<span><b>${v[0]}</b> → ${v[1]} <i>${v[2]}</i></span>`).join('')}</div></div>`;
+ $('#modal').innerHTML=`<div class="mbox book"><div class="mh"><h2>📖 Rezeptbuch</h2><i class="ie">Recipe book – ${esc(D.en)}</i><button class="x" id="mx">✕</button></div><div class="rgrid">${D.menu.map(m=>{const d=DISH[m];return `<div class="rc ${focus===m?'focus':''}"><div class="ra">${d[4].map(k=>`<span>${art(k)}</span>`).join('')}</div><div class="rt"><b>${esc(d[0])}</b> <span class="pr">${euro(d[3])}</span><div class="en">${esc(d[2])}</div><ol>${d[5].map(s=>`<li>${esc(s[0])}<i class="ie">${esc(s[1])}</i></li>`).join('')}</ol><button class="say" data-sayt="${esc(d[0]+'. '+d[5].map(s=>s[0]).join(' '))}">🔊</button></div></div>`}).join('')}</div>
+ <div class="verbs"><b>Verben in der Küche</b> <i class="ie">kitchen verbs</i>: ${Object.values(VERB).map(v=>`<span><b>${v[0]}</b> → ${v[1]} <i class="ie">${v[2]}</i></span>`).join('')}</div></div>`;
  $('#modal').classList.add('on');
- $('#modal').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.sayt)say(b.dataset.sayt);if(b.id==='mx'){$('#modal').classList.remove('on');$('#modal').onclick=null;if(!G.cashOpen)G.paused=false}};
+ $('#modal').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.sayt)say(b.dataset.sayt,{cat:'tap'});if(b.id==='mx'){$('#modal').classList.remove('on');$('#modal').onclick=null;if(!G.cashOpen)G.paused=false}};
 }
 function pauseMenu(){
- G.paused=true;$('#modal').innerHTML=`<div class="mbox small"><h2>Pause</h2><button class="big" id="pr">▶ Weiter <i>continue</i></button><button class="big ghost" id="pb">📖 Rezepte <i>recipes</i></button><button class="big ghost" id="pq">🚪 Beenden <i>quit</i></button></div>`;$('#modal').classList.add('on');
+ G.paused=true;$('#modal').innerHTML=`<div class="mbox small"><h2>Pause</h2><button class="big" id="pr">▶ Weiter <i class="ie">continue</i></button><button class="big ghost" id="pb">📖 Rezepte <i class="ie">recipes</i></button><button class="big ghost" id="pq">🚪 Beenden <i class="ie">quit</i></button></div>`;$('#modal').classList.add('on');
  $('#modal').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='pr'){$('#modal').classList.remove('on');G.paused=G.cashOpen}if(b.id==='pb')recipeBook();if(b.id==='pq'){$('#modal').classList.remove('on');G.ended=true;G=null;title()}};
 }
+function ambOff(){['sizzle','whirr','hum','fire'].forEach(n=>setAmb(n,0))}
 function endDay(){
- G.ended=true;const D=G.D,d=G.d;const r=G.served/D.n;const st=r>=.99&&G.lost===0&&G.mist<=2?3:r>=.75?2:r>=.4?1:0;
+ G.ended=true;ambOff();const D=G.D,d=G.d;const r=G.served/D.n;const st=r>=.99&&G.lost===0&&G.mist<=2?3:r>=.75?2:r>=.4?1:0;
  if(st>(SAVE.stars[d]||0))SAVE.stars[d]=st;SAVE.coins+=G.coins;save();if(st>=2)confetti();
  const words=Object.keys(G.seen).filter(k=>IT[k]).sort((a,b)=>G.seen[b]-G.seen[a]);
- $('#modal').innerHTML=`<div class="mbox end"><div class="stars">${[0,1,2].map(i=>`<span style="animation-delay:${i*.25}s">${i<st?'★':'☆'}</span>`).join('')}</div><h2>Feierabend!</h2><i>Closing time!</i>
- <div class="es"><div><b>${G.served}/${D.n}</b><span>Gäste zufrieden <i>happy guests</i></span></div><div><b>${euro(G.coins)}</b><span>verdient <i>earned</i> (${euro(G.tips)} Trinkgeld <i>tips</i>)</span></div><div><b>${G.mist}</b><span>Fehler <i>mistakes</i></span></div></div>
- <h3>Wörter heute <i>today's words</i></h3><div class="ew">${words.map(k=>`<button class="wchip" data-sayt="${esc(nm(k)+(IT[k][4]?', '+IT[k][2]:''))}"><span class="wa">${art(k)}</span>${lbl(k)}<i>${esc(IT[k][3])}${IT[k][4]?' – '+esc(IT[k][4]):''}</i></button>`).join('')}</div>
- <div class="cbtns"><button class="big ghost" id="eagain">🔁 Nochmal <i>again</i></button>${d<DAYS.length-1?`<button class="big" id="enext">Tag ${d+2} → <i>next day</i></button>`:''}<button class="big ghost" id="emap">🗺️ Tage <i>days</i></button></div></div>`;
- $('#modal').classList.add('on');say(st>=2?'Super gemacht! Feierabend!':'Feierabend! Morgen wird es besser.');
- $('#modal').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.sayt){say(b.dataset.sayt);return}$('#modal').classList.remove('on');$('#modal').onclick=null;if(b.id==='eagain')preDay(d);if(b.id==='enext')preDay(d+1);if(b.id==='emap')title()};
+ $('#modal').innerHTML=`<div class="mbox end"><div class="stars">${[0,1,2].map(i=>`<span style="animation-delay:${i*.25}s">${i<st?'★':'☆'}</span>`).join('')}</div><h2>Feierabend!</h2><i class="ie">Closing time!</i>
+ <div class="es"><div><b>${G.served}/${D.n}</b><span>Gäste zufrieden <i class="ie">happy guests</i></span></div><div><b>${euro(G.coins)}</b><span>verdient <i class="ie">earned</i> (${euro(G.tips)} Trinkgeld <i class="ie">tips</i>)</span></div><div><b>${G.mist}</b><span>Fehler <i class="ie">mistakes</i></span></div></div>
+ <h3>Wörter heute <i class="ie">today's words</i></h3><div class="ew">${words.map(k=>`<button class="wchip" data-sayt="${esc(nm(k)+(IT[k][4]?', '+IT[k][2]:''))}"><span class="wa">${art(k)}</span>${lbl(k)}<i>${esc(IT[k][3])}${IT[k][4]?' – '+esc(IT[k][4]):''}</i></button>`).join('')}</div>
+ <div class="cbtns"><button class="big ghost" id="eagain">🔁 Nochmal <i class="ie">again</i></button>${d<DAYS.length-1?`<button class="big" id="enext">Tag ${d+2} → <i class="ie">next day</i></button>`:''}<button class="big ghost" id="emap">🗺️ Tage <i class="ie">days</i></button></div></div>`;
+ $('#modal').classList.add('on');ambOff();if(st>=2)SFX.fanfare();[0,1,2].forEach(i=>{if(i<st)setTimeout(()=>SFX.star(i),300+i*250)});
+ $('#modal').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.sayt){say(b.dataset.sayt,{cat:'tap'});return}$('#modal').classList.remove('on');$('#modal').onclick=null;if(b.id==='eagain')preDay(d);if(b.id==='enext')preDay(d+1);if(b.id==='emap')title()};
 }
 function confetti(){const cs=['#ff7aa2','#ffd43b','#5cc28a','#4a8fe0','#ff9d2e','#9b6bff'];for(let i=0;i<80;i++){const c=document.createElement('i');c.className='conf';c.style.left=Math.random()*100+'vw';c.style.background=pick(cs);c.style.animationDelay=Math.random()*.6+'s';c.style.animationDuration=1.5+Math.random()*1.3+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),3500)}}
 /* ---------- title & day screens ---------- */
 function unlocked(d){return d===0||(SAVE.stars[d-1]||0)>=1}
 function title(){
- G=null;$('#scene').innerHTML='';$('#hud').innerHTML='';$('#modal').classList.remove('on');
- $('#screen').innerHTML=`<div class="ttl"><a class="back" href="../">← Regal <i>shelf</i></a><div class="logo"><div class="chef">${person({skin:'#ffd9b8',hair:'#6b3d1f',style:'chef',shirt:'#fff'},'happy')}</div><div><div class="lt1">Nikkis</div><div class="lt2">Restaurant</div><div class="lsub">Koch, serviere und lerne Deutsch! <i>Cook, serve and learn German – A1 + A2 words</i></div></div><div class="foods">${['pizza','coffee','cake','soup_tomato','fries','icecream'].map((k,i)=>`<span style="--i:${i}">${art(k)}</span>`).join('')}</div></div>
- <div class="bank"><span class="ci">${coinSVG}</span> ${euro(SAVE.coins)} <i>gesamt verdient · total earned</i></div>
- <div class="days">${DAYS.map((D,i)=>`<button class="dcard ${unlocked(i)?'':'lockd'}" data-day="${i}" style="--sky:${D.sky}"><div class="dn">Tag ${i+1}</div><div class="dt">${esc(D.de)}</div><i>${esc(D.en)}</i><div class="dfood">${D.menu.slice(0,4).map(m=>`<span>${art(DISH[m][4][0])}</span>`).join('')}</div><div class="dst">${unlocked(i)?[0,1,2].map(s=>s<(SAVE.stars[i]||0)?'★':'☆').join(''):'🔒 1 ★ an Tag '+i}</div></button>`).join('')}</div>
- <div class="how"><b>So geht's</b> <i>How to play</i>: Gäste bestellen auf Deutsch 🗣️ → zieh Zutaten aus dem Kühlschrank → schneiden, kochen, braten, backen → Teller zum Gast → Wechselgeld geben. <i>Guests order in German → drag ingredients → cut, boil, fry, bake → plate to guest → give change.</i></div></div>`;
+ G=null;ambOff();document.body.classList.toggle('en',!!SAVE.en);$('#scene').innerHTML='';$('#hud').innerHTML='';$('#modal').classList.remove('on');
+ $('#screen').innerHTML=`<div class="ttl"><a class="back" href="../">← Regal <i class="ie">shelf</i></a><div class="logo"><div class="chef">${person({skin:'#ffd9b8',hair:'#6b3d1f',style:'chef',shirt:'#fff'},'happy')}</div><div><div class="lt1">Nikkis</div><div class="lt2">Restaurant</div><div class="lsub">Koch, serviere und lerne Deutsch! <i class="ie">Cook, serve and learn German – A1 + A2 words</i></div></div><div class="foods">${['pizza','coffee','cake','soup_tomato','fries','icecream'].map((k,i)=>`<span style="--i:${i}">${art(k)}</span>`).join('')}</div></div>
+ <div class="trow"><div class="bank"><span class="ci">${coinSVG}</span> ${euro(SAVE.coins)} <span class="sm">verdient</span></div><div class="tset"><button class="hb" id="tsnd">${SAVE.sound?'🔊 Geräusche':'🔇 Geräusche'}</button><button class="hb ${SAVE.music?'on':''}" id="tmus">🎵 Musik</button><button class="hb" id="tvoi">${VOICE[SAVE.voice][0]} Stimme: ${VOICE[SAVE.voice][1]}</button><button class="hb ${SAVE.en?'on':''}" id="ten">EN Hilfe</button></div></div>
+ <div class="days">${DAYS.map((D,i)=>`<button class="dcard ${unlocked(i)?'':'lockd'}" data-day="${i}" style="--sky:${D.sky}"><div class="dn">Tag ${i+1}</div><div class="dt">${esc(D.de)}</div><i class="ie">${esc(D.en)}</i><div class="dfood">${D.menu.slice(0,4).map(m=>`<span>${art(DISH[m][4][0])}</span>`).join('')}</div><div class="dst">${unlocked(i)?[0,1,2].map(s=>s<(SAVE.stars[i]||0)?'★':'☆').join(''):'🔒 1 ★ an Tag '+i}</div></button>`).join('')}</div>
+ <div class="how"><b>So geht's</b> <i class="ie">How to play</i>: Gäste bestellen auf Deutsch 🗣️ → zieh Zutaten aus dem Kühlschrank → schneiden, kochen, braten, backen → Teller zum Gast → Wechselgeld geben. <i class="ie">Guests order in German → drag ingredients → cut, boil, fry, bake → plate to guest → give change.</i></div></div>`;
  $('#screen').classList.add('on');
 }
 $('#screen').addEventListener('click',e=>{const b=e.target.closest('[data-day]');if(b&&unlocked(+b.dataset.day)){ac();preDay(+b.dataset.day)}else if(b){SFX.bad()}
- const s=e.target.closest('[data-sayt]');if(s)say(s.dataset.sayt);
+ const s=e.target.closest('[data-sayt]');if(s)say(s.dataset.sayt,{cat:'tap'});
  if(e.target.closest('#go')){$('#screen').classList.remove('on');newGame(+e.target.closest('#go').dataset.d)}});
 function preDay(d){
  const D=DAYS[d];G=null;$('#scene').innerHTML='';$('#hud').innerHTML='';
  const newW=[...new Set(D.menu.flatMap(m=>DISH[m][4]).concat(D.pan))].filter(k=>IT[k]);
- $('#screen').innerHTML=`<div class="pre" style="--sky:${D.sky}"><div class="ptop"><button class="back" onclick="title()">← Tage <i>days</i></button><h1>Tag ${d+1}: ${esc(D.de)}</h1><i>${esc(D.en)} – ${D.n} Gäste · guests</i></div>
+ $('#screen').innerHTML=`<div class="pre" style="--sky:${D.sky}"><div class="ptop"><button class="back" onclick="title()">← Tage <i class="ie">days</i></button><h1>Tag ${d+1}: ${esc(D.de)}</h1><i class="ie">${esc(D.en)} – ${D.n} Gäste · guests</i></div>
  <div class="chalk"><div class="ct">Heute auf der Speisekarte</div><div class="ce">Today's menu – tap to hear</div><div class="cm">${D.menu.map(m=>`<button class="cmi" data-sayt="${esc(DISH[m][0])}"><span class="cma">${art(DISH[m][4][DISH[m][4].length-1])}</span><span class="cmt">${esc(DISH[m][0])}<i>${esc(DISH[m][2])}</i></span><b>${euro(DISH[m][3])}</b></button>`).join('')}</div></div>
- <h3>Im Kühlschrank <i>in the fridge</i></h3><div class="ew">${newW.map(k=>`<button class="wchip" data-sayt="${esc(nm(k)+(IT[k][4]?', '+IT[k][2]:''))}"><span class="wa">${art(k)}</span>${lbl(k)}<i>${esc(IT[k][3])}</i></button>`).join('')}</div>
- <div class="tips">${d===0?'💡 Tipp: Zieh Sachen mit der Maus oder dem Finger. Tipp auf das Essen auf dem Schneidebrett, um es zu schneiden. <i>Drag things with mouse or finger. Tap food on the board to cut it.</i>':d===1?'💡 Neu: die Kasse! Gib das richtige Wechselgeld zurück. <i>New: the till – give the right change.</i>':d===2?'💡 Neu: Ofen und Pfanne. Pizza auf dem Teller bauen, dann in den Ofen. Nicht verbrennen lassen! <i>New: oven and pan. Build pizza on a plate, then bake. Don\'t burn it!</i>':d===3?'💡 Neu: der Grill. Und ab heute sind die Namen im Kühlschrank versteckt – 🏷️ zeigt sie wieder. <i>New: the grill. Fridge labels are hidden from today – 🏷️ shows them.</i>':'💡 Mehr Gäste, mehr Bestellungen! <i>More guests, bigger orders!</i>'}</div>
- <button class="big go" id="go" data-d="${d}">Restaurant öffnen! <i>open</i> 🔔</button></div>`;
- $('#screen').classList.add('on');say('Heute auf der Speisekarte: '+D.menu.map(m=>DISH[m][0]).join(', ')+'.');
+ <h3>Im Kühlschrank <i class="ie">in the fridge</i></h3><div class="ew">${newW.map(k=>`<button class="wchip" data-sayt="${esc(nm(k)+(IT[k][4]?', '+IT[k][2]:''))}"><span class="wa">${art(k)}</span>${lbl(k)}<i>${esc(IT[k][3])}</i></button>`).join('')}</div>
+ <div class="tips">${d===0?'💡 Tipp: Zieh Sachen mit der Maus oder dem Finger. Tipp auf das Essen auf dem Schneidebrett, um es zu schneiden. <i class="ie">Drag things with mouse or finger. Tap food on the board to cut it.</i>':d===1?'💡 Neu: die Kasse! Gib das richtige Wechselgeld zurück. <i class="ie">New: the till – give the right change.</i>':d===2?'💡 Neu: Ofen und Pfanne. Pizza auf dem Teller bauen, dann in den Ofen. Nicht verbrennen lassen! <i class="ie">New: oven and pan. Build pizza on a plate, then bake. Don\'t burn it!</i>':d===3?'💡 Neu: der Grill. Und ab heute sind die Namen im Kühlschrank versteckt – 🏷️ zeigt sie wieder. <i class="ie">New: the grill. Fridge labels are hidden from today – 🏷️ shows them.</i>':'💡 Mehr Gäste, mehr Bestellungen! <i class="ie">More guests, bigger orders!</i>'}</div>
+ <button class="big go" id="go" data-d="${d}">Restaurant öffnen! <i class="ie">open</i> 🔔</button></div>`;
+ $('#screen').classList.add('on');
 }
 /* expose for tests */
 window.__R={get G(){return G},DISH,IT,DAYS,canDrop,serve,spawn,newGame,preDay,title,euroDe};
