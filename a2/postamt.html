@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Nikkis Postamt · Hören &amp; Schreiben</title>
+<meta name="theme-color" content="#ffe58a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&display=swap">
+<style>:root{--ink:#5a3426;--cream:#fff8ea;--pink:#ff7aa2;--yel:#ffd43b;--grn:#5cc28a;--blu:#4a8fe0;--org:#ff9d2e;--pur:#9b6bff;--der:#d9506b;--die:#3f7fd6;--das:#2f9e6a}
+*{box-sizing:border-box;-webkit-user-select:none;user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#3b2a4a;font-family:'Baloo 2','Fredoka','Nunito',system-ui,sans-serif;color:var(--ink);-webkit-tap-highlight-color:transparent;touch-action:none}
+button{font:inherit;color:inherit;cursor:pointer}
+i{font-style:italic;font-weight:500;opacity:.75}
+svg{display:block;width:100%;height:100%}
+#stage{position:fixed;left:0;top:0;transform-origin:0 0;overflow:hidden;background:#fff3dc}
+#scene{position:absolute;inset:0}
+/* scenery */
+.wall{position:absolute;left:0;right:0;top:0;background:repeating-linear-gradient(90deg,#ffe7c2 0 26px,#ffdcae 26px 52px);border-bottom:6px solid #c98a4a}
+.win{position:absolute;top:70px;left:2%;width:9%;height:150px;border:8px solid #fff;outline:4px solid var(--ink);border-radius:60px 60px 10px 10px;background:linear-gradient(180deg,var(--sky),#fff6d8);overflow:hidden;opacity:.9}
+.win.w2{left:auto;right:16%;display:none}
+.win i{position:absolute;width:60px;height:22px;background:#fff;border-radius:20px;top:30px;left:-10px;animation:cloud 18s linear infinite}
+.win i+i{top:80px;animation-duration:26s;animation-delay:-9s}
+@keyframes cloud{to{transform:translateX(200px)}}
+.bunting{position:absolute;top:54px;left:0;right:0;display:flex;justify-content:space-around;pointer-events:none}
+.bunting span{width:0;height:0;border-left:16px solid transparent;border-right:16px solid transparent;border-top:26px solid var(--c);filter:drop-shadow(0 2px 0 rgba(0,0,0,.15));animation:flag 2.4s ease-in-out infinite alternate}
+.bunting span:nth-child(odd){animation-delay:-1.2s}
+@keyframes flag{to{transform:rotate(6deg) translateY(2px)}}
+.counter{position:absolute;left:0;right:0;background:linear-gradient(180deg,#d4874a 0 30%,#b86a32 30% 100%);border-top:5px solid var(--ink);border-bottom:5px solid var(--ink);z-index:3;box-shadow:0 8px 0 rgba(0,0,0,.12)}
+.kitchen{position:absolute;left:0;right:0;bottom:0;background:conic-gradient(#e9f7f1 25%,#d5efe5 0 50%,#e9f7f1 0 75%,#d5efe5 0) 0 0/56px 56px}
+.menuboard{position:absolute;background:#2f4a3a;border:7px solid #a8703a;border-radius:14px;box-shadow:0 6px 0 rgba(0,0,0,.2);color:#fff;padding:8px 10px;font-size:14px;line-height:1.25;overflow:hidden;z-index:1}
+.mbt{font-weight:800;font-size:19px;text-align:center;color:#ffe37a;margin-bottom:4px;text-decoration:underline wavy #ff9d2e}
+.mbi{display:flex;justify-content:space-between;gap:6px;font-size:13px;white-space:nowrap}.mbi span{overflow:hidden;text-overflow:ellipsis}.mbi b{color:#ffe37a}
+/* HUD */
+#hud{position:absolute;top:6px;left:8px;right:8px;height:48px;display:flex;align-items:center;gap:8px;z-index:20}
+.hp{background:#fff;border:3px solid var(--ink);border-radius:999px;padding:3px 12px;font-weight:700;font-size:17px;box-shadow:0 4px 0 rgba(0,0,0,.18);display:flex;align-items:center;gap:6px;white-space:nowrap}
+.hp i{font-size:13px}
+.hp.coin{background:#fff6cf}.hp .ci,.bank .ci{width:26px;height:26px;display:inline-block}
+.hb{border:3px solid var(--ink);background:#fff;border-radius:16px;min-width:46px;height:44px;font-size:20px;font-weight:800;box-shadow:0 4px 0 var(--ink);padding:0 10px;white-space:nowrap}
+.hb.wide{font-size:16px}.hb i{font-size:12px}
+.hb.on{background:#c8f5dd}
+.hb:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+#stage.P .hp.day i{display:none}#stage.P .hb.wide i{display:none}
+/* customers */
+.cust{position:absolute;z-index:2}
+.cust .who{position:absolute;left:0;bottom:-6px;width:130px;height:186px;transform-origin:50% 100%;animation:breathe 2.6s ease-in-out infinite}
+@keyframes breathe{50%{transform:scaleY(1.03) translateY(-1px)}}
+.cust.walk .who{animation:walkin 1s ease-out,breathe 2.6s 1s ease-in-out infinite}
+@keyframes walkin{0%{transform:translateX(-260px) translateY(0)}20%{transform:translateX(-200px) translateY(-10px)}40%{transform:translateX(-140px)}60%{transform:translateX(-80px) translateY(-10px)}80%{transform:translateX(-30px)}100%{transform:none}}
+.cust.walk .bub{animation:bubin .5s .8s backwards cubic-bezier(.3,1.6,.6,1)}
+@keyframes bubin{from{transform:scale(0);opacity:0}}
+.cust.leave{animation:leave 1.2s ease-in forwards}
+@keyframes leave{to{transform:translateX(420px);opacity:0}}
+.bub{position:absolute;left:122px;top:4px;right:0;background:#fff;border:4px solid var(--ink);border-radius:22px;padding:8px 10px 6px;box-shadow:0 5px 0 rgba(0,0,0,.15);transform-origin:0 100%}
+.bub:before{content:'';position:absolute;left:-18px;bottom:26px;border:9px solid transparent;border-right:14px solid var(--ink)}
+.bub:after{content:'';position:absolute;left:-10px;bottom:29px;border:6px solid transparent;border-right:10px solid #fff}
+.bt{font-weight:700;font-size:17px;line-height:1.2}
+.be{font-style:italic;font-size:13px;opacity:.75;margin-top:2px;line-height:1.15}
+.bl{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+.bl span{font-size:12.5px;font-weight:700;background:#fff3d6;border:2px solid #f2d39a;border-radius:999px;padding:0 8px}
+.bl span.ok{background:#c8f5dd;border-color:var(--grn);color:#1f7a4a}
+.bb{display:flex;align-items:center;gap:6px;margin-top:6px}
+.bb button{border:2.5px solid var(--ink);background:#fff6cf;border-radius:10px;font-size:13px;font-weight:800;padding:1px 7px;box-shadow:0 2px 0 var(--ink)}
+.pat{flex:1;height:12px;border:2.5px solid var(--ink);border-radius:9px;background:#f2e6d8;overflow:hidden}
+.pat i{display:block;height:100%;background:var(--grn);opacity:1;transition:background .3s}
+.cs{position:absolute;left:96px;top:150px;background:var(--yel);border:3px solid var(--ink);border-radius:16px;padding:4px 10px;font-weight:800;font-size:15px;z-index:4;animation:bubin .3s cubic-bezier(.3,1.6,.6,1);box-shadow:0 4px 0 rgba(0,0,0,.15);max-width:260px;line-height:1.2}
+.cs i{display:block;font-size:12px}
+.cust.hot .who{filter:drop-shadow(0 0 0 #fff) drop-shadow(0 0 12px #ffd43b)}
+.cust.hot .bub{border-color:#ff9d2e;transform:scale(1.03)}
+#stage.P .cust .who{left:50%;margin-left:-62px;width:124px;height:178px}
+#stage.P .bub{left:0;right:0;top:0;bottom:auto;transform-origin:50% 100%}
+#stage.P .bub:before{left:50%;bottom:-22px;margin-left:-9px;border:9px solid transparent;border-top:14px solid var(--ink)}
+#stage.P .bub:after{left:50%;bottom:-14px;margin-left:-6px;border:6px solid transparent;border-top:10px solid #fff}
+#stage.P .bt{font-size:16px}#stage.P .cs{left:8px;top:150px}
+/* stations */
+.sta{position:absolute;z-index:4}
+.sart{position:absolute;inset:0 0 26px 0}
+.sta.cooking .sart{animation:wobble .25s infinite alternate}
+@keyframes wobble{to{transform:translate(1px,-1px) rotate(.4deg)}}
+.sta.done .sart{filter:drop-shadow(0 0 10px #7dffb0)}
+.sta.warn .sart{animation:warn .4s infinite alternate}
+@keyframes warn{to{filter:drop-shadow(0 0 14px #ff3b3b)}}
+.sta.locked{filter:grayscale(1);opacity:.45}
+.lock{position:absolute;inset:20% 0 auto;text-align:center;font-size:24px;font-weight:800;line-height:1}
+.sitem{position:absolute;left:12%;right:12%;top:2%;bottom:30%;display:flex;align-items:center;justify-content:center}
+.sitem.can{cursor:grab;animation:ready 1s ease-in-out infinite}
+@keyframes ready{50%{transform:translateY(-5px)}}
+.ia{width:72%;height:100%;filter:drop-shadow(0 3px 0 rgba(0,0,0,.12))}
+.ia.tapme{cursor:pointer;animation:tapme 1s ease-in-out infinite}
+@keyframes tapme{50%{transform:scale(1.06)}}
+#s_board .sitem{top:22%;bottom:22%}
+#s_pot .sitem{top:-4%;bottom:52%}#s_pot .ia.small{width:56%}
+.ia.pot{display:flex;justify-content:center;width:90%}.ia.pot span{width:42%;margin:0 -6%;animation:bobble 1s ease-in-out infinite}
+.ia.pot span:nth-child(2){animation-delay:-.3s}.ia.pot span:nth-child(3){animation-delay:-.6s}
+@keyframes bobble{50%{transform:translateY(-6px) rotate(8deg)}}
+#s_pan .sitem{top:14%;bottom:40%;right:28%}#s_pan .ia{width:80%}
+#s_grill .sitem{top:8%;bottom:46%}
+#s_oven .sitem{top:30%;bottom:28%}#s_oven .ia{width:56%}
+#s_drinks .sitem{top:40%;bottom:24%}#s_drinks .ia.cup{width:46%}
+.knife{position:absolute;right:-6%;top:-18%;width:46%;height:70%;pointer-events:none;transform-origin:20% 80%;transform:rotate(-20deg)}
+.sta.chopping .knife{animation:chop .22s ease-in}
+@keyframes chop{50%{transform:rotate(18deg) translate(-14px,22px)}}
+.sta.chopping .ia{animation:squash .22s}
+@keyframes squash{50%{transform:scale(1.1,.88)}}
+.tap{position:absolute;bottom:-14px;left:50%;transform:translateX(-50%);white-space:nowrap;background:var(--yel);border:3px solid var(--ink);border-radius:999px;padding:0 10px;font-size:13px;font-weight:800;z-index:2;pointer-events:none}
+.tap i{font-size:11px}
+.crumb{position:absolute;top:55%;width:10px;height:10px;border-radius:3px;background:#ff8a7a;border:2px solid var(--ink);animation:crumb .55s ease-out forwards;z-index:5;pointer-events:none}
+@keyframes crumb{to{transform:translate(var(--dx),-50px) rotate(200deg);opacity:0}}
+.bar{position:absolute;left:14%;right:14%;bottom:30px;height:13px;border:3px solid var(--ink);border-radius:9px;background:#fff;opacity:0;transition:opacity .2s;overflow:hidden;z-index:3}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffd43b,#ff9d2e);opacity:1}
+.slbl{position:absolute;left:50%;bottom:0;transform:translateX(-50%);white-space:nowrap;background:#fff;border:3px solid var(--ink);border-radius:999px;padding:0 10px;font-size:13.5px;font-weight:700;line-height:20px;box-shadow:0 3px 0 rgba(0,0,0,.15);max-width:130%;overflow:hidden;text-overflow:ellipsis}
+.slbl i{font-size:11px;margin-left:4px}
+.ilbl .st{color:#9b6bff;font-weight:800;font-style:normal;opacity:1}
+.dbtn{position:absolute;left:16%;right:16%;top:7%;display:flex;gap:5px;z-index:4}
+.dbtn button{flex:1;border:3px solid var(--ink);background:#fff;border-radius:10px;font-weight:800;font-size:15px;padding:1px 0;box-shadow:0 3px 0 var(--ink)}
+.dbtn button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+.sta.hot .sart,.plate.hot .part{filter:drop-shadow(0 0 4px #fff) drop-shadow(0 0 14px #ffd43b);transform:scale(1.04)}
+#s_trash .sart{inset:0 0 26px 0}
+.popt{position:absolute;left:50%;top:10%;transform:translateX(-50%);background:#fff;border:3px solid var(--ink);border-radius:999px;padding:0 12px;font-weight:800;font-size:17px;white-space:nowrap;z-index:9;animation:popt 1.4s ease-out forwards;pointer-events:none;color:#9b2d5b}
+@keyframes popt{0%{transform:translate(-50%,10px) scale(.5);opacity:0}15%{transform:translate(-50%,-10px) scale(1.1);opacity:1}80%{opacity:1}100%{transform:translate(-50%,-50px);opacity:0}}
+/* pantry */
+.pantry{position:absolute;background:linear-gradient(180deg,#eaf6ff,#d4ecff);border:5px solid var(--ink);border-radius:22px;box-shadow:0 6px 0 rgba(0,0,0,.18);padding:22px 8px 6px;z-index:4}
+.ptitle{position:absolute;top:-16px;left:18px;background:var(--blu);color:#fff;border:3px solid var(--ink);border-radius:999px;padding:0 12px;font-weight:800;font-size:15px}
+.ptitle i{font-size:12px}
+.pgrid{display:grid;gap:4px;height:100%;align-content:center;grid-auto-rows:minmax(0,92px)}
+.pit{display:flex;flex-direction:column;align-items:center;justify-content:center;border-bottom:4px solid #a9cbe8;border-radius:10px;cursor:grab;min-height:0;padding-top:2px;transition:transform .15s}
+.pit:hover{transform:translateY(-4px) scale(1.06)}
+.pa{width:64px;height:64px;flex:none;filter:drop-shadow(0 3px 0 rgba(0,0,0,.1))}
+.pl{font-size:13px;font-weight:700;white-space:nowrap;line-height:1.1;text-align:center}
+.pl.hid{visibility:hidden}
+@media(hover:hover){.pit:hover .pl.hid{visibility:visible}}
+#stage.P .pa{width:76px;height:76px}#stage.P .pl{font-size:14px}
+/* plates */
+.plate{position:absolute;z-index:4}
+.part{position:absolute;left:4%;right:4%;top:6%;bottom:24%}
+.pitems{position:absolute;left:10%;right:10%;top:4%;bottom:28%}
+.pitems span{position:absolute;transform:translate(-50%,-50%);aspect-ratio:1;filter:drop-shadow(0 3px 0 rgba(0,0,0,.12))}
+.pitems.can{cursor:grab}
+.plbl{position:absolute;left:0;right:0;bottom:0;display:flex;flex-wrap:wrap;justify-content:center;gap:2px 6px;font-size:12.5px;font-weight:700;line-height:1.1}
+.plbl span{background:#fff;border:2px solid var(--ink);border-radius:999px;padding:0 6px}
+.plbl .emp{opacity:.6;border-style:dashed}
+.plbl .st{color:#9b6bff;font-style:normal;opacity:1}
+/* drag ghost */
+.dghost{position:absolute;width:96px;height:96px;transform:translate(-50%,-62%) rotate(-6deg) scale(1.1);pointer-events:none;z-index:50;filter:drop-shadow(0 12px 8px rgba(0,0,0,.25))}
+.dghost .gl{position:absolute;top:100%;left:50%;transform:translateX(-50%) rotate(6deg);background:#fff;border:3px solid var(--ink);border-radius:999px;padding:0 9px;white-space:nowrap;font-weight:800;font-size:15px}
+.dghost .gl .st{color:#9b6bff;font-style:normal;opacity:1}
+.dghost.gplate{width:150px;height:120px}
+.gpi{position:absolute;left:14%;right:14%;top:12%;bottom:24%;display:flex;justify-content:center}.gpi span{width:50%;margin:0 -6%}
+body.dragging,body.dragging *{cursor:grabbing!important}
+.flycoin{position:absolute;left:40px;top:60px;width:34px;height:34px;animation:fly 1s ease-in forwards;z-index:9;pointer-events:none}
+@keyframes fly{0%{transform:translate(0,0) scale(.5)}30%{transform:translate(20px,-60px) scale(1.2)}100%{transform:translate(-120px,-200px) scale(.6);opacity:0}}
+/* hint */
+#hint{pointer-events:none;position:fixed;left:0;right:0;margin:0 auto;bottom:12px;transform:translateY(160%);width:fit-content;max-width:min(720px,94vw);background:#fff;border:4px solid var(--ink);border-radius:20px;padding:8px 16px;font-size:16px;font-weight:600;box-shadow:0 6px 0 rgba(0,0,0,.2);z-index:60;transition:transform .35s cubic-bezier(.3,1.5,.6,1);line-height:1.3}
+#hint.on{transform:translateY(0)}
+#hint i{display:block;font-size:13.5px}
+/* modal + screens */
+#modal{position:fixed;inset:0;background:rgba(40,20,40,.55);display:none;align-items:center;justify-content:center;z-index:70;padding:12px;touch-action:auto}
+#modal.on{display:flex}
+.mbox{background:var(--cream);border:5px solid var(--ink);border-radius:28px;box-shadow:0 10px 0 rgba(0,0,0,.25);padding:18px 20px;max-width:760px;width:100%;max-height:94vh;overflow:auto;animation:bubin .35s cubic-bezier(.3,1.5,.6,1);position:relative}
+.mbox.small{max-width:340px;display:flex;flex-direction:column;gap:10px;text-align:center}
+.mbox h2{margin:0;font-size:30px;line-height:1.1}
+.big{border:4px solid var(--ink);background:var(--pink);color:#fff;border-radius:18px;padding:10px 18px;font-weight:800;font-size:19px;box-shadow:0 5px 0 var(--ink);text-shadow:0 2px 0 rgba(0,0,0,.2)}
+.big i{color:#fff;opacity:.85;font-size:14px}
+.big.ghost{background:#fff;color:var(--ink);text-shadow:none}.big.ghost i{color:var(--ink)}
+.big:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+.mh{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.x{margin-left:auto;border:3px solid var(--ink);background:#fff;border-radius:12px;width:40px;height:40px;font-weight:800;box-shadow:0 3px 0 var(--ink)}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:10px}
+.rc{display:flex;gap:10px;background:#fff;border:3px solid var(--ink);border-radius:18px;padding:10px;position:relative}
+.rc.focus{background:#fff6cf}
+.ra{width:76px;flex:none;display:flex;flex-wrap:wrap;align-content:flex-start}.ra span{width:50%;aspect-ratio:1}
+.ra span:only-child{width:100%}
+.rt b{font-size:17px}.rt .pr{float:right;font-weight:800;color:#9b2d5b}.rt .en{font-style:italic;font-size:13px;opacity:.7}
+.rt ol{margin:6px 0 0;padding-left:18px;font-size:14.5px;line-height:1.3}.rt li i{display:block;font-size:12.5px}
+.say{position:absolute;right:8px;bottom:8px;border:2.5px solid var(--ink);background:#fff6cf;border-radius:10px;font-size:14px}
+.verbs{margin-top:12px;font-size:14.5px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.verbs span{background:#fff;border:2px solid var(--ink);border-radius:999px;padding:0 9px}
+/* cash */
+.cash{max-width:620px}
+.ctop{display:flex;align-items:center;gap:10px}
+.cwho{width:80px;height:112px;flex:none}
+.cbub{flex:1;background:#fff;border:3px solid var(--ink);border-radius:18px;padding:8px 12px;font-size:17px;line-height:1.3}.cbub b{font-size:20px}.cbub .sm{font-size:13px;opacity:.7}.cbub i{font-size:13px}
+.cnote{width:120px;flex:none;animation:wave 1s ease-in-out infinite alternate}
+@keyframes wave{to{transform:rotate(-6deg) translateY(-4px)}}
+.rcpt{background:#fff;border:3px dashed #c9a27a;border-radius:10px;margin:10px auto;padding:6px 14px;max-width:330px;font-family:ui-monospace,Menlo,monospace;font-size:14px}
+.rcpt div{display:flex;justify-content:space-between;gap:10px}.rcpt .tot{border-top:2px solid var(--ink);margin-top:4px;padding-top:2px;font-weight:800}
+.cq{text-align:center;font-weight:700;margin:6px 0}.cq i{display:block;font-size:13px}
+.tray{min-height:76px;background:#e9dcc9;border:3px solid var(--ink);border-radius:14px;display:flex;flex-wrap:wrap;gap:4px;padding:6px 70px 6px 6px;align-items:center;position:relative}
+.tray .emp{opacity:.5;margin:auto;font-weight:700}
+.tsum{position:absolute;right:8px;top:50%;transform:translateY(-50%);font-weight:800;font-size:20px}
+.drawer{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px 0;background:#5a6378;border:3px solid var(--ink);border-radius:14px;padding:8px}
+.m{border:0;background:none;padding:0;width:58px;height:58px;transition:transform .1s}.m.note{width:96px;height:60px}
+.m:hover{transform:translateY(-3px) rotate(-3deg)}.m:active{transform:scale(.92)}
+.tray .m{width:44px;height:44px}.tray .m.note{width:72px;height:46px}
+.cbtns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+/* end */
+.end{text-align:center}
+.stars{font-size:64px;color:#ffc83d;-webkit-text-stroke:3px var(--ink);letter-spacing:6px;line-height:1}
+.stars span{display:inline-block;animation:starin .6s backwards cubic-bezier(.3,1.6,.6,1)}
+@keyframes starin{from{transform:scale(0) rotate(-180deg)}}
+.es{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:12px 0}
+.es div{background:#fff;border:3px solid var(--ink);border-radius:16px;padding:6px 14px;min-width:150px}.es b{display:block;font-size:24px}.es span{font-size:13px}
+.end h3,.pre h3{margin:10px 0 6px;font-size:20px}.end h3 i,.pre h3 i{font-size:14px}
+.ew{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.wchip{display:flex;align-items:center;gap:6px;border:3px solid var(--ink);background:#fff;border-radius:999px;padding:2px 12px 2px 4px;font-size:15px;box-shadow:0 3px 0 rgba(0,0,0,.15);text-align:left}
+.wchip .wa{width:34px;height:34px;flex:none}.wchip i{font-size:12px;margin-left:2px}.wchip .st{color:#9b6bff;font-style:normal;opacity:1}
+/* title + pre-day screen */
+#screen{position:fixed;inset:0;z-index:65;overflow:auto;display:none;background:radial-gradient(circle at 20% 10%,#fff3b0 0,transparent 40%),radial-gradient(circle at 90% 30%,#ffc8e0 0,transparent 40%),linear-gradient(160deg,#ffe3a8,#ffb3c7 60%,#c9b8ff);touch-action:auto;-webkit-user-select:none}
+#screen.on{display:block}
+.ttl,.pre{max-width:1060px;margin:0 auto;padding:16px 16px 40px}
+.back{display:inline-block;text-decoration:none;color:var(--ink);background:#fff;border:3px solid var(--ink);border-radius:999px;padding:4px 14px;font-weight:800;box-shadow:0 4px 0 var(--ink)}
+.logo{display:flex;align-items:center;gap:14px;margin:14px 0 6px;position:relative;flex-wrap:wrap}
+.chef{width:140px;height:200px;animation:breathe 2.4s ease-in-out infinite;flex:none}
+.lt1{font-size:42px;font-weight:800;color:#fff;-webkit-text-stroke:2px var(--ink);text-shadow:0 5px 0 var(--ink);line-height:1;transform:rotate(-4deg);display:inline-block}
+.lt2{font-size:clamp(54px,9vw,96px);font-weight:800;color:var(--yel);-webkit-text-stroke:3px var(--ink);text-shadow:0 8px 0 var(--ink),0 10px 20px rgba(0,0,0,.2);line-height:.95;letter-spacing:1px}
+.lsub{font-size:19px;font-weight:700;margin-top:10px}.lsub i{display:block;font-size:15px}
+.foods{position:absolute;right:0;top:0;bottom:0;width:260px;pointer-events:none}
+.foods span{position:absolute;width:70px;height:70px;animation:floaty 3s ease-in-out infinite;animation-delay:calc(var(--i)*-.5s)}
+.foods span:nth-child(1){left:10px;top:0}.foods span:nth-child(2){left:110px;top:20px}.foods span:nth-child(3){left:190px;top:70px}.foods span:nth-child(4){left:40px;top:110px}.foods span:nth-child(5){left:150px;top:150px}.foods span:nth-child(6){left:200px;top:-10px}
+@keyframes floaty{50%{transform:translateY(-14px) rotate(8deg)}}
+@media(max-width:760px){.foods{display:none}.chef{width:100px;height:140px}}
+.bank{display:inline-flex;align-items:center;gap:8px;background:#fff6cf;border:3px solid var(--ink);border-radius:999px;padding:4px 14px;font-weight:800;font-size:19px;box-shadow:0 4px 0 rgba(0,0,0,.15);margin:8px 0 14px}.bank i{font-size:13px}
+.days{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.dcard{position:relative;border:4px solid var(--ink);border-radius:24px;background:linear-gradient(180deg,var(--sky),#fff 80%);padding:12px 14px;text-align:left;box-shadow:0 7px 0 var(--ink);transition:transform .15s}
+.dcard:hover{transform:translateY(-4px) rotate(-1deg)}
+.dcard:active{transform:translateY(5px);box-shadow:0 2px 0 var(--ink)}
+.dcard.lockd{filter:grayscale(.9);opacity:.6}
+.dn{display:inline-block;background:var(--ink);color:#fff;border-radius:999px;padding:0 10px;font-weight:800;font-size:14px}
+.dt{font-size:25px;font-weight:800;line-height:1.1;margin-top:4px}
+.dfood{display:flex;margin:6px 0}.dfood span{width:52px;height:52px;margin-right:-6px}
+.dst{font-size:26px;color:#ffc83d;-webkit-text-stroke:1.5px var(--ink);font-weight:800}
+.dcard.lockd .dst{font-size:14px;-webkit-text-stroke:0;color:var(--ink)}
+.how{margin-top:18px;background:#fff;border:3px solid var(--ink);border-radius:18px;padding:10px 14px;font-size:16px;line-height:1.35}.how i{display:block;font-size:14px}
+.pre .ptop{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.pre h1{margin:0;font-size:34px}
+.chalk{margin:14px 0;background:#2f4a3a;border:10px solid #a8703a;border-radius:20px;padding:12px 16px;color:#fff;box-shadow:0 8px 0 rgba(0,0,0,.25)}
+.ct{font-size:28px;font-weight:800;color:#ffe37a;text-align:center}.ce{text-align:center;font-style:italic;opacity:.8;margin-bottom:8px}
+.cm{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+.cmi{display:flex;align-items:center;gap:8px;border:2px dashed rgba(255,255,255,.35);background:none;color:#fff;border-radius:14px;padding:4px 8px;text-align:left}
+.cmi:hover{background:rgba(255,255,255,.08)}
+.cma{width:52px;height:52px;flex:none}.cmt{flex:1;font-weight:700;font-size:16px;line-height:1.15}.cmt i{display:block;font-size:12.5px;color:#fff}.cmi b{color:#ffe37a}
+.tips{margin:14px 0;background:#fff6cf;border:3px solid var(--ink);border-radius:16px;padding:8px 14px;font-weight:600;font-size:16px}.tips i{display:block;font-size:14px}
+.go{display:block;margin:10px auto;font-size:26px;padding:12px 30px;animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.05)}}
+.conf{position:fixed;top:-20px;width:11px;height:15px;z-index:99;pointer-events:none;animation:cf 1.8s ease-in forwards;border-radius:2px}
+@keyframes cf{to{transform:translateY(105vh) rotate(720deg)}}
+.steam path{animation:steam 1.6s ease-in-out infinite}.steam path:nth-child(2){animation-delay:-.5s}.steam path:nth-child(3){animation-delay:-1s}
+@keyframes steam{0%{opacity:0;transform:translateY(6px)}50%{opacity:.9}100%{opacity:0;transform:translateY(-8px)}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important}}
+.clock{position:absolute;top:96px;left:50%;margin-left:-34px;width:68px;height:68px;border-radius:50%;background:#fff;border:6px solid #ff7aa2;outline:4px solid var(--ink);box-shadow:0 5px 0 rgba(0,0,0,.15);display:none}
+.clock i{position:absolute;left:50%;bottom:50%;width:5px;margin-left:-2.5px;height:22px;background:var(--ink);border-radius:3px;transform-origin:50% 100%;animation:spin 60s linear infinite}
+.clock i+i{height:16px;animation-duration:720s}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* portrait phone layout */
+#stage.P .dn2{display:none}
+#stage.P #hud{height:42px;gap:5px;left:4px;right:4px;top:5px}
+#stage.P .hp{font-size:14px;padding:2px 8px;border-width:2.5px}#stage.P .hp .ci{width:20px;height:20px}
+#stage.P .hb{min-width:38px;height:36px;font-size:16px;padding:0 6px;border-width:2.5px}
+#stage.P .hb.wide{font-size:0}#stage.P .hb.wide:first-letter{font-size:18px}
+#stage.P .bunting{top:46px}#stage.P .bunting span{border-left-width:10px;border-right-width:10px;border-top-width:16px}
+#stage.P .cust .who{left:50%;margin-left:-44px;width:88px;height:126px}
+#stage.P .bub{padding:5px 7px 4px;border-width:3px;border-radius:16px}
+#stage.P .bt{font-size:14.5px;line-height:1.15}#stage.P .be{font-size:11.5px}
+#stage.P .bl span{font-size:10.5px;padding:0 5px}#stage.P .bb{margin-top:3px}#stage.P .bb button{font-size:11px;padding:0 5px}#stage.P .pat{height:9px}
+#stage.P .cs{left:4px;right:4px;top:96px;font-size:13px;max-width:none}
+#stage.P .slbl{font-size:11px;line-height:16px;padding:0 6px;border-width:2.5px}
+#stage.P .sart{bottom:20px}#stage.P .bar{bottom:22px}
+#stage.P .dbtn button{font-size:12px}
+#stage.P .tap{font-size:11px;bottom:-10px}
+#stage.P .pantry{padding:16px 4px 4px;border-width:4px}#stage.P .ptitle{font-size:12px;top:-13px}
+#stage.P .pgrid{grid-auto-rows:minmax(0,74px)}#stage.P .pa{width:52px;height:52px}#stage.P .pl{font-size:11px}
+#stage.P .plbl{font-size:10.5px}
+#stage.P .popt{font-size:13px}
+@media(max-width:600px){#hint{font-size:13.5px;padding:6px 10px;bottom:6px;border-width:3px}#hint i{font-size:12px}
+ .ctop{flex-wrap:wrap}.cwho{width:56px;height:80px}.cnote{width:84px}.cbub{font-size:15px;min-width:180px}.cbub b{font-size:17px}
+ .m{width:50px;height:50px}.m.note{width:82px;height:52px}.mbox{padding:12px}.mbox h2{font-size:24px}.rgrid{grid-template-columns:1fr}}
+
+/* English help only when switched on */
+body:not(.en) .ie{display:none!important}
+.trow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0 14px}.trow .bank{margin:0}.bank .sm{font-size:14px;opacity:.7}
+.tset{display:flex;gap:8px;flex-wrap:wrap}.tset .hb{font-size:15px;height:40px}
+.hb .vv{font-size:12px;margin-left:3px;opacity:.75;font-style:normal}
+#osk{position:fixed;left:50%;bottom:0;transform:translate(-50%,110%);z-index:90;background:#3a3550;border:4px solid #5a3426;border-bottom:0;border-radius:18px 18px 0 0;padding:6px 8px 10px;box-shadow:0 -8px 20px rgba(0,0,0,.25);width:min(760px,98vw)}
+#osk.on{transform:translate(-50%,0)}
+.oskh{display:flex;justify-content:space-between;align-items:center;color:#fff;font-weight:800;font-size:13px;margin-bottom:4px}.oskh button{border:0;background:#fff;border-radius:8px;font-weight:800;width:28px;height:24px}
+.oskr{display:flex;gap:4px;justify-content:center;margin-top:4px}
+.oskr button{flex:1;max-width:52px;height:40px;border:0;border-radius:9px;background:#fff;font-family:inherit;font-weight:700;font-size:18px;box-shadow:0 3px 0 #1d1a2c;color:#3a2f4f}
+.oskr button:active{transform:translateY(2px);box-shadow:0 1px 0 #1d1a2c}
+.oskr button.um{background:#ffd43b;font-weight:800}.oskr button.fn{background:#c9b8ff;max-width:70px}.oskr button.on{background:#ff7aa2;color:#fff}.oskr button.sp{max-width:none;flex:6}
+#umbar{position:fixed;left:0;right:0;top:auto;bottom:0;height:48px;z-index:95;background:#3a3550;display:none;gap:4px;padding:5px;justify-content:center}
+#umbar.on{display:flex}#umbar button{flex:1;max-width:48px;border:0;border-radius:8px;background:#ffd43b;font-weight:800;font-size:18px}
+/* ===== Büro ===== */
+#stage{background:#2f3550}
+.obg{position:absolute;inset:0;background:linear-gradient(180deg,#d6e6ff 0 60%,#c98a4a 60%)}
+.obg:before{content:'';position:absolute;left:0;right:0;top:46px;height:40%;background:repeating-linear-gradient(90deg,transparent 0 160px,rgba(255,255,255,.5) 160px 168px)}
+.tasks,.desk{position:absolute;background:#fff;border:5px solid var(--ink);border-radius:22px;box-shadow:0 6px 0 rgba(0,0,0,.15);z-index:3}
+.ptitle2{position:absolute;top:-16px;left:16px;background:#4a8fe0;color:#fff;border:3px solid var(--ink);border-radius:999px;padding:0 12px;font-weight:800;font-size:15px;z-index:2}.ptitle2 i{color:#fff;font-size:11px}
+.tl2{position:absolute;inset:20px 8px 8px;overflow:auto;display:flex;flex-direction:column;gap:6px}
+.task{display:flex;gap:8px;align-items:center;text-align:left;border:3px solid var(--ink);background:#fff6cf;border-radius:14px;padding:6px 8px;box-shadow:0 3px 0 var(--ink)}.task.fresh{animation:bubin .4s cubic-bezier(.3,1.6,.6,1)}
+.task .ti{font-size:24px}.task .tt{display:flex;flex-direction:column;line-height:1.15;min-width:0}.task b{font-size:14px}.task small{font-size:12px;opacity:.75}
+.task.new{background:#ffd0dc}.task.new .ti{display:inline-block;animation:pulse 1.2s ease-in-out infinite}.task.done{background:#d8f5e4;opacity:.75;box-shadow:none}.task.cur{outline:4px solid #4a8fe0}.task.late small{color:#d62828;font-weight:800}
+.emp{text-align:center;opacity:.65;font-weight:700}.emp.big2{font-size:22px;margin-top:80px}.emp i{display:block;font-size:13px}
+.monitor{position:absolute;z-index:3;background:#2b2b3a;border:6px solid var(--ink);border-radius:22px;padding:8px;box-shadow:0 8px 0 rgba(0,0,0,.2);display:flex;flex-direction:column}
+.tabs{display:flex;gap:4px;flex-wrap:wrap}.tabs button{border:0;border-radius:10px 10px 0 0;background:#5a6378;color:#fff;font-weight:800;font-size:14px;padding:6px 10px}.tabs button.on{background:#f4f6fb;color:var(--ink)}
+.badge{background:#ff5a5a;color:#fff;border-radius:999px;padding:0 6px;font-size:12px}
+.app{flex:1;background:#f4f6fb;border-radius:0 10px 10px 10px;overflow:auto;padding:10px;font-size:15px;position:relative}
+.inbox{display:flex;gap:8px;height:100%}.mlist{width:200px;flex:none;display:flex;flex-direction:column;gap:4px;overflow:auto}
+.mrow{text-align:left;border:2px solid #cfd8e6;background:#fff;border-radius:10px;padding:5px 8px;display:flex;flex-direction:column;font-size:13px;position:relative}.mrow.unread{border-color:#4a8fe0;background:#e9f2ff}.mrow.unread b:before{content:'● ';color:#4a8fe0}.mrow.on{outline:3px solid #ffd43b}.mrow i{position:absolute;right:6px;top:4px;color:#2f9e6a;font-style:normal}
+.mpane{flex:1;min-width:0;overflow:auto}
+.ch{font-size:14px;margin-bottom:2px}.ch span{display:inline-block;width:64px;opacity:.6}
+.mbody{background:#fff;border:2px solid #cfd8e6;border-radius:10px;padding:10px;margin:8px 0;font-size:15.5px;line-height:1.4}
+.auf{background:#fff6cf;border:3px dashed #e0b33c;border-radius:12px;padding:6px 10px;margin:6px 0;font-size:14.5px}.auf ul{margin:4px 0 0;padding-left:18px}.auf li i,.auf>i{display:block;font-size:12.5px}
+.comp textarea,.paper textarea{width:100%;min-height:190px;border:3px solid var(--ink);border-radius:12px;padding:10px;font-family:inherit;font-size:16px;line-height:1.4;resize:vertical;background:#fff}
+.cbar{display:flex;justify-content:space-between;align-items:center;margin-top:6px}.cbar .big{padding:6px 16px;font-size:17px}
+#wc{font-weight:800;opacity:.6}
+.donebox{background:#d8f5e4;border-radius:10px;padding:8px;font-weight:800}
+.mini3{border:2.5px solid var(--ink);background:#fff6cf;border-radius:10px;font-size:13px;font-weight:800;padding:2px 8px;box-shadow:0 2px 0 var(--ink);margin:2px}
+.cal table{width:100%;border-collapse:separate;border-spacing:3px;font-size:12.5px}.cal th{font-size:12.5px}
+.cal td{height:42px;border-radius:8px;padding:2px 4px;vertical-align:top;line-height:1.1}.cal td.free{background:#fff;border:2px dashed #cfd8e6;cursor:pointer}.cal td.free:hover{background:#fff6cf}.cal td.busy{background:#c9b8ff;font-weight:700}.cal td.ed{background:#fff6cf;border:2px solid #ffd43b}
+.cal td input{width:100%;font-size:16px;border:2px solid var(--ink);border-radius:6px;padding:1px 4px}.cal td button{border:2px solid var(--ink);border-radius:6px;background:#5cc28a;color:#fff;font-weight:800;margin-top:2px}
+.callbar{display:flex;gap:4px;flex-wrap:wrap}.trans{background:#fff;border-left:5px solid #4a8fe0;padding:8px 10px;margin:6px 0;font-size:15px;line-height:1.35;border-radius:6px}.trans i{display:block;font-size:13px;margin-top:4px}.trans.hid2{opacity:.6;font-weight:800}
+.memo{background:#fffbd0;border:3px solid var(--ink);border-radius:8px;padding:10px 14px;display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;box-shadow:4px 4px 0 rgba(0,0,0,.15);transform:rotate(-.4deg)}
+.memo .mt{grid-column:1/-1;font-weight:800;letter-spacing:3px;text-align:center;border-bottom:3px double var(--ink)}
+.memo label{display:flex;flex-direction:column;font-weight:800;font-size:13px}.memo label.wide{grid-column:1/-1}
+.memo input:not([type=radio]),.qty,select{font-family:inherit;font-size:16px;border:none;border-bottom:3px solid var(--ink);background:transparent;padding:3px 2px;outline:none}
+.memo input:focus,.qty:focus{background:#fff6a0}
+.rr{display:flex;gap:12px;align-items:center;font-weight:800}.rr label{flex-direction:row;gap:4px;font-size:15px}
+.memo .big{grid-column:1/-1;justify-self:center;font-size:17px;padding:6px 18px}
+.shopw{background:#fff;border:3px solid var(--ink);border-radius:12px;padding:8px 12px;margin-top:6px}.sh{font-weight:800;font-size:18px;color:#4a8fe0;margin-bottom:4px}
+.srow{display:flex;align-items:center;gap:8px;border-bottom:1px dashed #cfd8e6;padding:3px 0}.sn{flex:1;font-weight:700}.su{width:70px;font-size:13px;opacity:.6}.qty{width:60px;text-align:center}
+.shopw .big{margin-top:8px;font-size:17px;padding:6px 18px}.shopw .big:disabled{opacity:.4}
+.paper{background:#fffbd0;border:3px solid var(--ink);padding:10px;transform:rotate(.5deg);box-shadow:4px 4px 0 rgba(0,0,0,.15);margin:6px 0}.paper textarea{background:transparent;border:0;min-height:160px}
+.notef .big{font-size:17px;padding:6px 18px}
+.desk{background:linear-gradient(180deg,#fff 0 65%,#e9c79f 65%)}
+.phone{position:absolute;left:10%;right:10%;top:16px;height:150px;cursor:pointer;text-align:center}.phone svg{height:110px}
+.phone.ring svg{animation:ring .25s linear infinite}@keyframes ring{25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}
+.plbl{font-weight:800;font-size:14px}.phone.ring .plbl{color:#d62828}.plbl i{display:block;font-size:11px}
+.boss{position:absolute;left:0;right:0;top:180px;bottom:110px}.bossw{position:absolute;left:50%;bottom:0;width:130px;height:190px;margin-left:-65px}.bossn{position:absolute;bottom:-26px;left:0;right:0;text-align:center;font-weight:800;font-size:13px}
+.bossb{position:absolute;left:6px;right:6px;top:0;background:#fff;border:3px solid var(--ink);border-radius:14px;padding:6px 8px;font-size:13.5px;font-weight:700;line-height:1.25;z-index:4;box-shadow:0 4px 0 rgba(0,0,0,.15);animation:bubin .4s cubic-bezier(.3,1.6,.6,1);max-height:230px;overflow:auto}.bossb i{display:block;font-size:12px;font-weight:500}
+.mug{position:absolute;right:16px;bottom:16px;width:70px;height:70px}
+.review{max-width:900px}.rv{display:flex;gap:14px;flex-wrap:wrap;text-align:left}.rcol{flex:1;min-width:260px}.rcol h3{margin:8px 0 4px}
+.ck{background:#fff;border:2px solid #cfd8e6;border-radius:10px;padding:4px 8px;margin:3px 0;font-weight:700;font-size:14.5px}.ck.ok{border-color:#5cc28a}.ck.no{border-color:#e0607a;background:#fff0f2}.ck i,.tip i{display:block;font-size:12px;font-weight:500}
+.tip{background:#fff6cf;border-radius:10px;padding:4px 8px;margin:3px 0;font-size:14px}
+.yt,.ml{white-space:pre-wrap;font-family:inherit;background:#fff;border:2px solid #cfd8e6;border-radius:10px;padding:8px;font-size:14.5px;margin:0}.ml{background:#e9f7f1;border-color:#5cc28a}
+.tsum2{text-align:left;max-width:520px;margin:10px auto;font-size:14.5px}.tsum2 div{border-bottom:1px dashed #e6d7b8;padding:3px 0;display:flex;justify-content:space-between;gap:8px}
+.dico{font-size:20px;margin:6px 0;letter-spacing:2px}
+.lt2.navy{color:#8ec5ff}
+#stage.P .tl2{flex-direction:row;overflow-x:auto;overflow-y:hidden}#stage.P .task{min-width:170px}#stage.P .task b{font-size:12px}
+#stage.P .mlist{width:120px}#stage.P .tabs button{font-size:11px;padding:4px 6px}#stage.P .memo{grid-template-columns:1fr}
+#stage.P .desk{display:flex}#stage.P .phone{left:4px;right:auto;width:150px;top:6px;height:140px}#stage.P .phone svg{height:80px}
+#stage.P .boss{left:160px;right:90px;top:6px;bottom:6px}#stage.P .bossw{width:70px;height:100px;margin-left:-35px;left:auto;right:0}#stage.P .bossb{right:76px;font-size:12px;max-height:140px}#stage.P .bossn{display:none}
+#stage.P .mug{width:50px;height:50px}
+#stage.P .dn2{display:none}#stage.P #hud{height:42px;gap:3px;left:4px;right:4px;top:5px}#stage.P .hp{font-size:12.5px;padding:2px 6px;border-width:2.5px}#stage.P .hb{min-width:31px;padding:0 3px;font-size:14px;height:34px;border-width:2.5px}
+
+#stage{transition:transform .2s}
+/* ===== Postamt ===== */
+#stage{background:#3a3550}
+.pbg{position:absolute;inset:0;background:linear-gradient(180deg,#ffe9a8 0 62%,#b9875a 62%)}
+.pbg:before{content:'';position:absolute;left:0;right:0;top:46px;height:40%;background:repeating-linear-gradient(90deg,transparent 0 120px,rgba(255,255,255,.35) 120px 130px)}
+.counter{position:absolute;z-index:3;border:5px solid var(--ink);border-radius:22px;overflow:hidden;background:linear-gradient(180deg,#fff4c2 0 58%,#ffcc00 58% 61%,#e0b100 61%);box-shadow:0 6px 0 rgba(0,0,0,.15)}
+.wall{position:absolute;left:0;right:0;top:0;height:44px;display:flex;justify-content:space-between;align-items:center;padding:0 12px}
+.psign{background:#ffcc00;border:3px solid var(--ink);border-radius:10px;padding:0 10px;font-weight:800;font-size:18px;letter-spacing:1px}
+.queue{position:absolute;right:8px;top:48px;display:flex;gap:4px;flex-direction:row-reverse}
+.qp{width:54px;text-align:center}.qf{width:54px;height:70px}.qbar{height:8px;border:2px solid var(--ink);border-radius:6px;background:#fff;overflow:hidden}.qbar i{display:block;height:100%;width:calc(var(--p)*1%);background:#5cc28a;transition:width .4s}.qp.low .qbar i{background:#ff5a5a}.qp.low{animation:pulse 1s infinite}
+.cust{position:absolute;left:50%;margin-left:-80px;width:160px;height:220px;top:300px;z-index:1}
+.nobody{position:absolute;left:0;right:0;top:200px;text-align:center}.nobody .big{font-size:22px;animation:pulse 1.4s ease-in-out infinite}.nobody i{display:block;font-size:13px;margin-top:6px}
+.bub{position:absolute;left:10px;right:10px;top:134px;z-index:4;background:#fff;border:3px solid var(--ink);border-radius:16px;padding:8px 10px;font-size:14.5px;line-height:1.3;box-shadow:0 4px 0 rgba(0,0,0,.15);max-height:250px;overflow:auto;animation:bubin .4s cubic-bezier(.3,1.6,.6,1)}
+.bub.mad{border-color:#d62828;background:#fff3f3}
+.btxt{font-weight:700}.btxt.hid2{opacity:.7}.btxt i,.bub>i{display:block;font-size:12.5px;font-weight:500}
+.bbtn{margin-top:4px}.say2{background:#e9f7f1;border-radius:10px;padding:4px 8px;margin-top:4px;font-weight:800}.say2 i{display:block;font-weight:500;font-size:12px}
+.desk2{position:absolute;left:0;right:0;bottom:0;height:200px}
+.scale{position:absolute;right:14px;bottom:22px;width:170px}
+.item{position:absolute;left:30px;bottom:40px;width:110px;transition:all .4s}.item.r{left:auto;right:30px;bottom:100px;width:90px}.item.onscale{left:auto;right:45px;bottom:92px;width:100px}
+.docs{position:absolute;left:12px;bottom:12px;display:flex;gap:8px;align-items:flex-end}
+.idcard{width:150px;background:linear-gradient(135deg,#dff0ff,#f3e6ff);border:3px solid var(--ink);border-radius:10px;padding:4px 6px;display:grid;grid-template-columns:36px 1fr;gap:4px;transform:rotate(-3deg)}
+.idt{grid-column:1/-1;font-size:9px;font-weight:800;letter-spacing:1px}.idp{font-size:28px;background:#fff;border-radius:6px;text-align:center}.idn small{display:block;font-size:9px;opacity:.6}.idn b{font-size:13px}
+.vm{width:150px;background:#fff;border:3px solid var(--ink);padding:6px;transform:rotate(3deg);font-size:12px;line-height:1.2}.vm b{display:block}.vm small{display:block}.vm i{display:block;font-family:cursive;font-size:16px;color:#1c4fa0;text-align:right}
+.calm{position:absolute;left:8px;bottom:208px;z-index:5;background:#e9f2ff}
+.work{position:absolute;z-index:3;background:#2b2b3a;border:6px solid var(--ink);border-radius:22px;padding:8px;box-shadow:0 8px 0 rgba(0,0,0,.2);display:flex;flex-direction:column}
+.nocust{background:#fff6cf;border-radius:10px;padding:4px 8px;font-weight:700;font-size:13px;margin-bottom:6px}.nocust i{display:block;font-size:12px}
+.two{display:flex;gap:10px;height:100%}.two .col{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.st{font-weight:800;font-size:14.5px}.st i{font-size:12px;font-weight:500}
+.sec{background:#fff;border:2px solid #cfd8e6;border-radius:12px;padding:6px 8px}
+.bigger{font-size:15px;padding:4px 10px}.wout{font-family:monospace;font-size:18px;margin-left:6px}
+.plist{display:flex;flex-direction:column;gap:2px;margin-top:4px}.pg{font-weight:800;font-size:12.5px;margin-top:4px}
+.prow{display:flex;gap:6px;align-items:center;border:2px solid #cfd8e6;background:#fff;border-radius:8px;padding:1px 8px;font-size:13.5px;text-align:left}.prow span{font-weight:800;width:110px}.prow small{flex:1;opacity:.7}.prow.on{background:#ffd43b;border-color:var(--ink)}
+.extras{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}.xb{border:2px solid var(--ink);background:#fff;border-radius:10px;padding:2px 8px;font-weight:700;font-size:13.5px}.xb.on{background:#c9b8ff}
+.label{background:#fffdf2;border:3px solid var(--ink);border-radius:8px;padding:8px 10px;display:flex;flex-direction:column;gap:4px;box-shadow:4px 4px 0 rgba(0,0,0,.15)}.lt{font-weight:800;letter-spacing:2px;font-size:13px}.lt i{letter-spacing:0}
+.lr{display:flex;gap:8px}.lr>*{flex:1;min-width:0}.lr .plz{flex:0 0 90px}
+.work input:not([type=radio]),.work select,.work textarea{font-family:inherit;font-size:16px;border:none;border-bottom:3px solid var(--ink);background:transparent;padding:3px 2px;outline:none;width:100%}
+.work input:focus,.work textarea:focus{background:#fff6a0}
+.work textarea{border:3px solid var(--ink);border-radius:10px;min-height:110px;background:#fff;resize:vertical;line-height:1.35}
+.work label{display:flex;flex-direction:column;font-weight:800;font-size:13px}.work label i{font-size:11.5px;font-weight:500}
+.kasse{background:#e9f7f1;border:3px solid var(--ink);border-radius:12px;padding:8px 10px;display:flex;flex-direction:column;gap:4px}.kt{font-weight:800}.kasse .big{font-size:17px;padding:5px 16px;align-self:center}
+.paid{font-weight:700}.money{font-size:20px!important;font-family:monospace!important}
+.stamps{display:grid;grid-template-columns:1fr 1fr;gap:8px}.stp{background:#fff;border:2px solid #cfd8e6;border-radius:12px;padding:6px;display:flex;flex-direction:column;align-items:center;text-align:center}
+.stamp{width:62px;height:72px;border:4px dotted #fff;outline:3px solid var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-weight:800}.stamp b{font-size:20px}.stamp small{font-size:11px}
+.s_karte{background:#5cc28a}.s_brief{background:#ff7aa2}.s_gross{background:#4a8fe0}.s_ausl{background:#ff9d2e}
+.sl{font-weight:800;font-size:13px;margin:4px 0}.sl i{display:block;font-size:11px;font-weight:500}.stp label{flex-direction:row;align-items:center;gap:6px}.stp .qty{width:60px;text-align:center;font-size:18px}
+.search{font-size:17px!important;border:3px solid var(--ink)!important;border-radius:10px;padding:4px 8px!important;background:#fff!important}
+.hits{width:100%;border-collapse:collapse;font-size:13.5px;background:#fff;border-radius:10px}.hits th{text-align:left;font-size:12px;opacity:.6}.hits td{border-top:1px dashed #cfd8e6;padding:2px 4px}
+.shelf{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;background:#a8703a;border:4px solid var(--ink);border-radius:10px;padding:6px}
+.fach{height:52px;background:#7a4e24;border:2px solid #4a2e12;border-radius:6px;position:relative;padding:0}.fach svg{position:absolute;inset:4px 8px 12px;height:auto}.fach b{position:absolute;bottom:0;left:0;right:0;color:#fff;font-size:11px}.fach.on{outline:4px solid #ffd43b;background:#c08a4a}
+.decs{display:flex;flex-direction:column;gap:6px}.dec{border:3px solid var(--ink);border-radius:12px;background:#d8f5e4;font-weight:800;font-size:16px;padding:6px;box-shadow:0 3px 0 var(--ink)}.dec i{display:block;font-size:12px;font-weight:500}.dec.no{background:#ffe0e6}.dec.on{outline:4px solid #4a8fe0}
+.wide{margin-top:4px}
+.form{background:#fffdf2;border:3px solid var(--ink);border-radius:10px;padding:8px 12px;display:flex;flex-direction:column;gap:6px}.ft{font-weight:800;letter-spacing:2px;text-align:center;border-bottom:3px double var(--ink)}.ft i{letter-spacing:0;font-size:12px}
+.fb{border:2px dashed #cfd8e6;border-radius:8px;padding:4px 8px}.fbt{font-weight:800;font-size:13px}
+.form .big{align-self:center;font-size:17px;padding:5px 16px}.two .col>.big{align-self:center;font-size:17px;padding:5px 16px}
+.board{background:#2f4a3a;color:#fff;border:6px solid #a8703a;border-radius:12px;padding:8px 10px}.bt{font-weight:800;font-size:17px}.bi{border-top:1px dashed rgba(255,255,255,.3);padding:4px 0;font-size:14px;font-weight:700}.bi i{display:block;font-size:11.5px;font-weight:500;color:#cde}
+.said{background:#fff;border:2px solid #cfd8e6;border-radius:10px;padding:6px 8px;font-size:13.5px}.said i{display:block;font-size:12px}
+.byeq{display:block;font-size:15px;font-weight:600;opacity:.7}
+.lt2.post{color:#ffcc00;-webkit-text-stroke:2px var(--ink)}
+/* portrait */
+#stage.P .cust{width:110px;height:150px;top:auto;bottom:40px;left:8px;margin:0}#stage.P .item.r{right:10px;bottom:40px;width:60px}
+#stage.P .bub{left:124px;right:8px;top:48px;max-height:200px;font-size:13px}
+#stage.P .queue{top:6px;right:auto;left:50%;transform:translateX(-10%)}#stage.P .qp{width:34px}#stage.P .qf{width:34px;height:44px}
+#stage.P .wall{height:40px}#stage.P .clock{display:none}
+#stage.P .desk2{height:110px;left:124px}#stage.P .scale{width:110px;bottom:6px}#stage.P .item{left:10px;bottom:6px;width:70px}#stage.P .item.r{left:auto;right:30px;bottom:100px;width:90px}.item.onscale{right:25px;bottom:46px;width:60px}
+#stage.P .docs{left:0;bottom:4px;transform:scale(.8);transform-origin:left bottom}
+#stage.P .calm{bottom:auto;left:auto;top:250px;right:8px}
+#stage.P .nobody{top:120px}
+#stage.P .two{flex-direction:column;height:auto}#stage.P .tabs button{font-size:11px;padding:4px 6px}
+#stage.P .stamps{grid-template-columns:1fr 1fr}
+</style>
+</head>
+<body>
+<div id="stage"><div id="scene"></div><div id="hud"></div></div>
+<div id="hint"></div>
+<div id="modal"></div>
+<div id="screen"></div>
+<script>/* Cartoon SVG art for Nikkis Restaurant – all drawn, no emojis */
+const O='#5a3426';
+const SW=`stroke="${O}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"`;
+const sv=(inner,vb)=>`<svg viewBox="${vb||'0 0 100 100'}" xmlns="http://www.w3.org/2000/svg" overflow="visible">${inner}</svg>`;
+const shine=(x,y,rx,ry,r)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="#fff" opacity=".6" transform="rotate(${r==null?-25:r} ${x} ${y})"/>`;
+const shad=`<ellipse cx="50" cy="91" rx="32" ry="5" fill="#000" opacity=".13"/>`;
+const steam=(c)=>`<g class="steam" fill="none" stroke="${c||'#fff'}" stroke-width="4" stroke-linecap="round" opacity=".85"><path d="M38 20 q-6 -8 0 -16"/><path d="M52 18 q-6 -8 0 -16"/><path d="M66 20 q-6 -8 0 -16"/></g>`;
+const bowl=(fill,extra)=>`${shad}<path d="M10 50 Q50 104 90 50 Z" fill="#79b8ff" ${SW}/><path d="M18 64 Q50 92 82 64" fill="none" stroke="#fff" stroke-width="4" opacity=".5"/><ellipse cx="50" cy="50" rx="40" ry="11" fill="${fill}" ${SW}/>${extra||''}`;
+const A={
+ tomato:()=>`${shad}<circle cx="50" cy="56" r="32" fill="#ff5141" ${SW}/>${shine(38,44,8,5)}<path d="M50 30 L42 20 M50 30 L59 20 M50 30 L37 31 M50 30 L63 31" stroke="#2f9e44" stroke-width="7" stroke-linecap="round"/><circle cx="50" cy="29" r="5" fill="#2f9e44"/>`,
+ tomato_cut:()=>`${shad}${[30,70].map(x=>`<circle cx="${x}" cy="58" r="22" fill="#ff5141" ${SW}/><circle cx="${x}" cy="58" r="15" fill="#ff8f7d"/><ellipse cx="${x-6}" cy="55" rx="3" ry="4" fill="#ffe08a"/><ellipse cx="${x+6}" cy="55" rx="3" ry="4" fill="#ffe08a"/><ellipse cx="${x}" cy="64" rx="3" ry="4" fill="#ffe08a"/>`).join('')}`,
+ cheese:()=>`${shad}<path d="M12 74 L52 30 L90 56 L90 78 L12 78 Z" fill="#ffd43b" ${SW}/><path d="M12 74 L52 30 L90 56 Z" fill="#ffe37a" ${SW}/><circle cx="40" cy="66" r="5" fill="#f2b705"/><circle cx="62" cy="70" r="4" fill="#f2b705"/><circle cx="54" cy="48" r="4" fill="#f2c200"/><circle cx="76" cy="62" r="3" fill="#f2b705"/>`,
+ cheese_cut:()=>`${shad}${[[24,-14],[50,0],[76,14]].map(([x,r])=>`<g transform="rotate(${r} ${x} 56)"><rect x="${x-12}" y="30" width="24" height="50" rx="4" fill="#ffd43b" ${SW}/><circle cx="${x-3}" cy="44" r="3.5" fill="#f2b705"/><circle cx="${x+4}" cy="64" r="3" fill="#f2b705"/></g>`).join('')}`,
+ ham:()=>`${shad}<ellipse cx="50" cy="56" rx="38" ry="28" fill="#ff9fb3" ${SW}/><ellipse cx="50" cy="56" rx="29" ry="20" fill="none" stroke="#fff" stroke-width="5" opacity=".85"/><ellipse cx="46" cy="54" rx="11" ry="7" fill="#ff7f9c"/>${shine(30,44,7,4)}`,
+ ham_cut:()=>`${shad}${[[20,-20],[40,-8],[60,6],[80,18]].map(([x,r])=>`<rect x="${x-8}" y="28" width="16" height="54" rx="8" fill="#ff9fb3" ${SW} transform="rotate(${r} ${x} 55)"/>`).join('')}`,
+ roll:()=>`${shad}<ellipse cx="50" cy="58" rx="38" ry="25" fill="#e8a24a" ${SW}/><path d="M26 52 Q50 36 74 52" stroke="#b8742a" stroke-width="5" fill="none" stroke-linecap="round"/>${shine(34,48,8,4)}`,
+ roll_cut:()=>`${shad}<path d="M12 62 Q50 96 88 62 Z" fill="#e8a24a" ${SW}/><ellipse cx="50" cy="62" rx="38" ry="9" fill="#fbe3b3" ${SW}/><path d="M16 40 Q50 4 84 40 Z" fill="#e8a24a" ${SW}/><ellipse cx="50" cy="40" rx="34" ry="8" fill="#fbe3b3" ${SW}/>`,
+ bread:()=>`${shad}<rect x="10" y="34" width="80" height="46" rx="23" fill="#d48a3a" ${SW}/><path d="M30 42 l8 16 M48 40 l8 16 M66 42 l8 16" stroke="#a9611f" stroke-width="5" stroke-linecap="round"/>${shine(26,46,7,4)}`,
+ bread_cut:()=>`${shad}${[[24,-10],[50,0],[76,10]].map(([x,r])=>`<rect x="${x-14}" y="34" width="28" height="42" rx="11" fill="#f8deaa" stroke="#c47a2c" stroke-width="6" transform="rotate(${r} ${x} 55)"/>`).join('')}`,
+ butter:()=>`${shad}<path d="M14 52 L50 36 L88 48 L88 68 L52 84 L14 68 Z" fill="#fffbe0" ${SW}/><path d="M14 52 L50 36 L88 48 L52 64 Z" fill="#ffe873" ${SW}/><path d="M52 64 L52 84" ${SW}/><path d="M22 60 L46 70 M58 72 L82 62" stroke="#4a8fe0" stroke-width="4"/>`,
+ egg:()=>`${shad}<ellipse cx="50" cy="54" rx="26" ry="33" fill="#fff8ec" ${SW}/>${shine(40,40,6,9,-15)}`,
+ egg_boiled:()=>`${shad}${[30,70].map(x=>`<ellipse cx="${x}" cy="58" rx="19" ry="26" fill="#fffdf6" ${SW}/><circle cx="${x}" cy="60" r="10" fill="#ffc61a" stroke="#f29e0c" stroke-width="3"/>`).join('')}`,
+ egg_fried:()=>`${shad}<path d="M16 56 Q12 30 40 28 Q56 16 72 30 Q92 36 86 58 Q84 82 58 80 Q34 88 22 74 Q12 68 16 56Z" fill="#fff" ${SW}/><circle cx="52" cy="54" r="14" fill="#ffc61a" stroke="#f29e0c" stroke-width="3"/>${shine(47,49,4,3)}`,
+ potato:()=>`${shad}<path d="M18 56 Q16 30 44 30 Q76 26 84 50 Q88 78 56 80 Q22 84 18 56 Z" fill="#c9965a" ${SW}/>${[[36,46],[60,42],[70,62],[44,66],[30,58]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2.6" fill="#8a5a2b"/>`).join('')}${shine(36,40,8,4)}`,
+ potato_cut:()=>`${shad}${[[18,50],[46,42],[64,58],[30,66]].map(([x,y],i)=>`<rect x="${x}" y="${y}" width="22" height="22" rx="4" fill="#f5dc9c" ${SW} transform="rotate(${i*12-10} ${x+11} ${y+11})"/>`).join('')}`,
+ fries:()=>`${shad}${[30,38,46,54,62,70].map((x,i)=>`<rect x="${x-4}" y="${14+(i%3)*6}" width="9" height="44" rx="2" fill="#ffd23f" stroke="${O}" stroke-width="3" transform="rotate(${(i-2.5)*5} ${x} 50)"/>`).join('')}<path d="M24 44 L76 44 L68 88 L32 88 Z" fill="#ff4d3d" ${SW}/><path d="M38 58 h24" stroke="#fff" stroke-width="5" stroke-linecap="round"/>`,
+ salad:()=>`${shad}<circle cx="50" cy="56" r="33" fill="#7ad36b" ${SW}/><path d="M28 50 Q50 28 72 50 M24 64 Q50 46 76 64 M34 76 Q50 64 66 76" stroke="#3d9b3a" stroke-width="4" fill="none" stroke-linecap="round"/>${shine(36,40,8,5)}`,
+ salad_cut:()=>`${shad}${[[30,50,-20],[56,42,15],[70,62,40],[42,68,-40],[54,58,0]].map(([x,y,r])=>`<path d="M${x-14} ${y} Q${x} ${y-18} ${x+14} ${y} Q${x} ${y+16} ${x-14} ${y}Z" fill="${r>0?'#8be07a':'#5cc34f'}" ${SW} transform="rotate(${r} ${x} ${y})"/>`).join('')}`,
+ sausage:()=>`${shad}<rect x="10" y="40" width="80" height="28" rx="14" fill="#f59a8b" ${SW}/>${shine(30,48,10,3,0)}`,
+ sausage_cut:()=>`${shad}${[[22,52],[46,44],[70,54],[36,70],[62,72]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="12" fill="#f59a8b" ${SW}/><circle cx="${x}" cy="${y}" r="6" fill="#ffc0b5"/>`).join('')}`,
+ sausage_grilled:()=>`${shad}<rect x="10" y="40" width="80" height="28" rx="14" fill="#b9572c" ${SW}/><path d="M28 42 l-6 24 M44 42 l-6 24 M60 42 l-6 24 M76 42 l-6 24" stroke="#5a2410" stroke-width="4" stroke-linecap="round"/>${shine(30,47,9,3,0)}`,
+ chicken:()=>`${shad}<path d="M60 58 L82 78" stroke="${O}" stroke-width="15" stroke-linecap="round"/><path d="M60 58 L82 78" stroke="#fff" stroke-width="8" stroke-linecap="round"/><circle cx="85" cy="73" r="6.5" fill="#fff" ${SW}/><circle cx="80" cy="83" r="6.5" fill="#fff" ${SW}/><path d="M20 60 Q12 30 42 26 Q72 22 68 52 Q64 74 40 76 Q26 78 20 60Z" fill="#f7b3a3" ${SW}/>${shine(32,40,8,5)}`,
+ chicken_grilled:()=>`${shad}<path d="M60 58 L82 78" stroke="${O}" stroke-width="15" stroke-linecap="round"/><path d="M60 58 L82 78" stroke="#fff" stroke-width="8" stroke-linecap="round"/><circle cx="85" cy="73" r="6.5" fill="#fff" ${SW}/><circle cx="80" cy="83" r="6.5" fill="#fff" ${SW}/><path d="M20 60 Q12 30 42 26 Q72 22 68 52 Q64 74 40 76 Q26 78 20 60Z" fill="#e0902c" ${SW}/><path d="M30 40 l20 20 M26 54 l18 18 M42 32 l18 18" stroke="#9a4f12" stroke-width="4" stroke-linecap="round"/>${shine(32,38,7,4)}`,
+ fish:()=>`${shad}<path d="M12 56 Q38 26 68 50 L88 34 L84 56 L88 78 L68 62 Q38 86 12 56 Z" fill="#8fb8e0" ${SW}/><circle cx="28" cy="52" r="4" fill="${O}"/><path d="M44 46 q6 10 0 20 M54 46 q6 10 0 20" stroke="#5f86b3" stroke-width="3" fill="none"/>${shine(34,44,8,3,-10)}`,
+ fish_fried:()=>`${shad}<path d="M12 56 Q38 26 68 50 L88 34 L84 56 L88 78 L68 62 Q38 86 12 56 Z" fill="#e8a640" ${SW}/><circle cx="28" cy="52" r="4" fill="${O}"/><path d="M40 44 l10 24 M52 42 l10 24" stroke="#a8641a" stroke-width="4" stroke-linecap="round"/>`,
+ rice:()=>`${shad}<path d="M26 32 Q50 22 74 32 L82 84 Q50 94 18 84 Z" fill="#f4e7c8" ${SW}/><path d="M32 32 Q50 42 68 32" fill="none" ${SW}/><rect x="30" y="52" width="40" height="18" rx="5" fill="#ff7aa2" ${SW}/>${[[40,26],[50,24],[60,26]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="3" ry="1.8" fill="#fff" stroke="${O}" stroke-width="1.5"/>`).join('')}`,
+ rice_cooked:()=>`${shad}<path d="M10 54 Q50 102 90 54 Z" fill="#79b8ff" ${SW}/><path d="M16 54 Q50 14 84 54 Z" fill="#fff" ${SW}/>${[[36,40],[50,32],[62,42],[44,48],[58,50],[30,50],[70,50]].map(([x,y],i)=>`<ellipse cx="${x}" cy="${y}" rx="4" ry="2" fill="#f1f1f1" stroke="#c9c9c9" stroke-width="1.5" transform="rotate(${i*30} ${x} ${y})"/>`).join('')}`,
+ pasta:()=>`${shad}${[30,38,46,54,62,70].map((x,i)=>`<path d="M${x} 16 L${x+(i-2.5)*4} 86" stroke="${O}" stroke-width="7" stroke-linecap="round"/><path d="M${x} 16 L${x+(i-2.5)*4} 86" stroke="#ffd86b" stroke-width="3.5" stroke-linecap="round"/>`).join('')}<rect x="26" y="46" width="50" height="12" rx="4" fill="#4a8fe0" ${SW}/>`,
+ pasta_cooked:()=>`${shad}<ellipse cx="50" cy="60" rx="38" ry="24" fill="#ffe08a" ${SW}/><path d="M22 58 q10 -14 20 0 t20 0 t20 0 M26 66 q10 -12 20 0 t20 0 t16 0 M30 50 q10 -10 20 0 t20 0" stroke="#e8b440" stroke-width="3.5" fill="none" stroke-linecap="round"/>`,
+ sauce:()=>bowl('#e8392b',`<path d="M34 48 q6 -4 12 0 M56 50 q6 -4 12 0" stroke="#ff8a7a" stroke-width="3" fill="none"/>`),
+ soup_tomato:()=>bowl('#ff5a3c',`<circle cx="38" cy="48" r="3" fill="#2f9e44"/><circle cx="60" cy="51" r="3" fill="#2f9e44"/>`+steam()),
+ soup_potato:()=>bowl('#f4d48a',`<circle cx="36" cy="49" r="5" fill="#f59a8b" stroke="${O}" stroke-width="2"/><circle cx="62" cy="51" r="5" fill="#f59a8b" stroke="${O}" stroke-width="2"/><rect x="46" y="44" width="8" height="8" fill="#fff3c9" stroke="${O}" stroke-width="2"/>`+steam()),
+ dough:()=>`${shad}<ellipse cx="50" cy="58" rx="40" ry="27" fill="#f6dfb4" ${SW}/>${[[34,52],[56,48],[62,66],[42,66]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2" fill="#fff"/>`).join('')}${shine(34,48,9,4)}`,
+ pizza_raw:()=>`${shad}<ellipse cx="50" cy="58" rx="40" ry="27" fill="#f6dfb4" ${SW}/><ellipse cx="50" cy="57" rx="31" ry="19" fill="#e8392b"/>${[[38,52],[58,50],[50,64],[66,60],[34,62]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="6" ry="4" fill="#fff2a8"/>`).join('')}`,
+ pizza_ham_raw:()=>A.pizza_raw()+[[44,56],[60,62],[54,48]].map(([x,y])=>`<rect x="${x}" y="${y}" width="9" height="7" rx="2" fill="#ff9fb3" stroke="${O}" stroke-width="2"/>`).join(''),
+ pizza:()=>`${shad}<ellipse cx="50" cy="58" rx="41" ry="28" fill="#e9a23b" ${SW}/><ellipse cx="50" cy="57" rx="32" ry="20" fill="#e8392b"/>${[[38,52],[58,50],[50,64],[66,60],[34,62],[48,48]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="8" ry="5" fill="#ffd43b"/>`).join('')}<circle cx="44" cy="58" r="3" fill="#2f9e44"/><circle cx="62" cy="54" r="3" fill="#2f9e44"/>${steam()}`,
+ pizza_ham:()=>A.pizza()+[[42,54],[58,62],[52,46],[30,58]].map(([x,y])=>`<rect x="${x}" y="${y}" width="9" height="7" rx="2" fill="#ff9fb3" stroke="${O}" stroke-width="2"/>`).join(''),
+ apple:()=>`${shad}<path d="M50 34 Q30 20 18 44 Q12 74 36 84 Q50 90 64 84 Q88 74 82 44 Q70 20 50 34 Z" fill="#ff4d4d" ${SW}/><path d="M50 34 Q50 22 54 16" ${SW} fill="none"/><path d="M54 24 Q66 12 74 22 Q64 30 54 24Z" fill="#4fc04f" ${SW}/>${shine(32,46,7,10,-20)}`,
+ apple_cut:()=>`${shad}${[[26,-20],[50,0],[74,20]].map(([x,r])=>`<g transform="rotate(${r} ${x} 58)"><path d="M${x-14} 76 Q${x-18} 40 ${x} 32 Q${x+18} 40 ${x+14} 76 Z" fill="#fff3c9" stroke="#e03a3a" stroke-width="6" stroke-linejoin="round"/><ellipse cx="${x}" cy="56" rx="2.5" ry="4" fill="#6b3d1f"/></g>`).join('')}`,
+ banana:()=>`${shad}<path d="M14 36 Q26 88 86 70 Q90 60 80 62 Q36 70 28 30 Z" fill="#ffd84a" ${SW}/><path d="M14 36 L22 28" ${SW}/><path d="M36 58 Q54 68 74 64" stroke="#e6b422" stroke-width="3" fill="none"/>`,
+ banana_cut:()=>`${shad}${[[24,50],[48,42],[72,52],[36,70],[62,72]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="12" fill="#fff3b0" stroke="#e0b84a" stroke-width="4"/><circle cx="${x}" cy="${y}" r="3" fill="#c9a24a"/>`).join('')}`,
+ orange:()=>`${shad}<circle cx="50" cy="56" r="32" fill="#ff9d2e" ${SW}/>${[[40,44],[58,40],[66,58],[42,66],[54,70]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.8" fill="#e07a10"/>`).join('')}<path d="M50 24 Q60 12 70 20 Q62 28 50 24Z" fill="#4fc04f" ${SW}/>${shine(38,42,8,5)}`,
+ orange_cut:()=>`${shad}${[[28,-15],[56,10],[74,40]].map(([x,r])=>`<g transform="rotate(${r} ${x} 58)"><path d="M${x-22} 56 A22 22 0 0 0 ${x+22} 56 Z" fill="#ffb347" stroke="#ff8c1a" stroke-width="5" stroke-linejoin="round"/><path d="M${x} 56 L${x-12} 70 M${x} 56 L${x} 74 M${x} 56 L${x+12} 70" stroke="#fff2d6" stroke-width="2.5"/></g>`).join('')}`,
+ choc:()=>`${shad}<rect x="20" y="22" width="60" height="64" rx="6" fill="#7a4a2a" ${SW}/>${[0,1,2].map(r=>[0,1].map(c=>`<rect x="${26+c*27}" y="${28+r*17}" width="21" height="12" rx="2" fill="#94603a"/>`).join('')).join('')}<path d="M20 70 L80 70 L80 80 Q80 86 74 86 L26 86 Q20 86 20 80 Z" fill="#e8392b" ${SW}/>`,
+ cake_raw:()=>`${shad}<ellipse cx="50" cy="58" rx="40" ry="27" fill="#f6dfb4" ${SW}/>${[[36,52],[56,48],[50,64],[66,60],[34,64]].map(([x,y])=>`<rect x="${x-5}" y="${y-4}" width="10" height="8" rx="2" fill="#7a4a2a" stroke="${O}" stroke-width="2"/>`).join('')}`,
+ cake:()=>`${shad}<path d="M14 54 L86 40 L86 80 L14 86 Z" fill="#7a4a2a" ${SW}/><path d="M14 54 L86 40 L86 50 L14 64 Z" fill="#fff4e6" stroke="${O}" stroke-width="3"/><path d="M14 72 L86 62" stroke="#ffb3c7" stroke-width="5"/><path d="M14 54 L50 26 L86 40 Z" fill="#94603a" ${SW}/><circle cx="52" cy="28" r="7" fill="#e8392b" ${SW}/>`,
+ icecream:()=>`${shad}<path d="M34 52 L66 52 L50 94 Z" fill="#e9b26a" ${SW}/><path d="M40 60 L58 74 M46 52 L62 64 M38 66 L52 80" stroke="#c98a3a" stroke-width="3"/><circle cx="40" cy="44" r="15" fill="#ff9fc0" ${SW}/><circle cx="60" cy="44" r="15" fill="#a8f0d4" ${SW}/><circle cx="50" cy="28" r="15" fill="#fff4d6" ${SW}/>${shine(44,24,5,3)}`,
+ coffee:()=>`${shad}<path d="M22 44 L74 44 L70 80 Q48 90 26 80 Z" fill="#fff" ${SW}/><path d="M72 52 Q90 52 84 68 Q80 74 70 72" fill="none" ${SW}/><ellipse cx="48" cy="44" rx="26" ry="7" fill="#7a4a2a" ${SW}/>${steam('#c9b8a8')}`,
+ tea:()=>`${shad}<path d="M22 44 L74 44 L70 80 Q48 90 26 80 Z" fill="#c7f0d8" ${SW}/><path d="M72 52 Q90 52 84 68 Q80 74 70 72" fill="none" ${SW}/><ellipse cx="48" cy="44" rx="26" ry="7" fill="#d9a24a" ${SW}/><path d="M60 44 L66 66" stroke="${O}" stroke-width="2"/><rect x="60" y="64" width="12" height="12" rx="2" fill="#ffd43b" stroke="${O}" stroke-width="2.5"/>${steam('#c9b8a8')}`,
+ juice:()=>`${shad}<path d="M60 10 L52 40" stroke="#ff5fa2" stroke-width="6" stroke-linecap="round"/><path d="M28 26 L72 26 L66 88 L34 88 Z" fill="#ffb02e" ${SW}/><path d="M30 38 L70 38" stroke="#fff" stroke-width="3" opacity=".7"/>${shine(40,58,4,14,0)}<circle cx="70" cy="28" r="9" fill="#ff9d2e" ${SW}/>`,
+ water:()=>`${shad}<path d="M42 10 L58 10 L58 22 Q74 30 72 46 L72 84 Q72 90 64 90 L36 90 Q28 90 28 84 L28 46 Q26 30 42 22 Z" fill="#bfe6ff" ${SW}/><rect x="40" y="6" width="20" height="8" rx="2" fill="#4a8fe0" ${SW}/><rect x="28" y="54" width="44" height="18" fill="#4a8fe0" ${SW}/>${shine(38,40,4,10,0)}`,
+ beer:()=>`${shad}<path d="M24 30 L70 30 L68 88 L26 88 Z" fill="#ffb22e" ${SW}/><path d="M68 42 Q88 44 86 62 Q84 76 68 74" fill="none" stroke="${O}" stroke-width="7"/><path d="M68 42 Q88 44 86 62 Q84 76 68 74" fill="none" stroke="#fff" stroke-width="3"/><path d="M20 32 Q22 16 36 20 Q44 10 56 18 Q72 14 74 30 Q66 38 46 36 Q28 40 20 32Z" fill="#fff" ${SW}/>${shine(36,62,4,14,0)}`,
+ wine:()=>`${shad}<path d="M30 16 L70 16 Q74 54 50 58 Q26 54 30 16Z" fill="#fff" ${SW}/><path d="M32 32 L68 32 Q68 52 50 54 Q32 52 32 32Z" fill="#b3123a"/><path d="M50 58 L50 84 M36 88 L64 88" ${SW}/>`,
+ milk:()=>`${shad}<path d="M30 30 L50 14 L70 30 L70 88 L30 88 Z" fill="#fff" ${SW}/><path d="M30 30 L70 30" ${SW}/><path d="M30 56 Q40 48 50 56 Q60 64 70 56 L70 88 L30 88 Z" fill="#4a8fe0" ${SW}/>`,
+ burnt:()=>`${shad}<path d="M18 62 Q16 40 40 40 Q50 28 66 38 Q86 40 84 62 Q82 80 54 80 Q22 84 18 62Z" fill="#2b2522" ${SW}/><path d="M36 30 q-6 -10 2 -18 M52 26 q-6 -10 2 -18 M66 30 q-6 -10 2 -18" stroke="#8a8a8a" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M36 58 l8 6 M44 58 l-8 6 M58 58 l8 6 M66 58 l-8 6" stroke="#ff7a50" stroke-width="3" stroke-linecap="round"/>`,
+ mush:()=>`${shad}<path d="M16 70 Q12 48 30 46 Q34 30 52 34 Q70 28 76 46 Q90 50 86 70 Q84 84 50 84 Q18 86 16 70Z" fill="#8a9a3a" ${SW}/><circle cx="40" cy="58" r="5" fill="#fff" ${SW}/><circle cx="62" cy="58" r="5" fill="#fff" ${SW}/><path d="M42 74 q8 -6 16 0" fill="none" ${SW}/>`
+};
+function art(k){return sv((A[k]||A.mush)())}
+/* stations */
+const STA={
+ board:()=>sv(`<ellipse cx="80" cy="132" rx="70" ry="7" fill="#000" opacity=".12"/><rect x="8" y="46" width="144" height="82" rx="18" fill="#e7ab6a" ${SW}/><rect x="16" y="54" width="128" height="66" rx="12" fill="#efbd82"/><path d="M30 70 q30 -6 60 0 M36 100 q40 -6 80 0" stroke="#d6965a" stroke-width="3" fill="none"/><circle cx="138" cy="62" r="6" fill="#b5783c"/>`,'0 0 160 140'),
+ stove:(on)=>`<rect x="6" y="84" width="148" height="50" rx="12" fill="#d7e0ea" ${SW}/><circle cx="32" cy="110" r="7" fill="#fff" ${SW}/><circle cx="128" cy="110" r="7" fill="#fff" ${SW}/><ellipse cx="80" cy="92" rx="52" ry="9" fill="${on?'#ff5a3c':'#5d6778'}" ${SW}/>`,
+ pot:(on,fill)=>sv(`<ellipse cx="80" cy="134" rx="72" ry="6" fill="#000" opacity=".12"/>${STA.stove(on)}<path d="M28 34 L132 34 L126 90 Q80 104 34 90 Z" fill="#8ea7c4" ${SW}/><path d="M14 40 L30 40 M130 40 L146 40" stroke="${O}" stroke-width="10" stroke-linecap="round"/><ellipse cx="80" cy="34" rx="52" ry="11" fill="${fill||'#cfe3ff'}" ${SW}/><path d="M42 58 L42 80" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".6"/>`,'0 0 160 140'),
+ pan:(on)=>sv(`<ellipse cx="80" cy="134" rx="72" ry="6" fill="#000" opacity=".12"/>${STA.stove(on)}<rect x="110" y="62" width="48" height="13" rx="6" fill="#8a5530" ${SW}/><ellipse cx="66" cy="70" rx="58" ry="24" fill="#3d3d4a" ${SW}/><ellipse cx="66" cy="66" rx="46" ry="16" fill="#5b5b72"/>`,'0 0 160 140'),
+ oven:(on)=>sv(`<ellipse cx="80" cy="136" rx="70" ry="5" fill="#000" opacity=".12"/><rect x="8" y="8" width="144" height="126" rx="16" fill="#f4f6fb" ${SW}/><rect x="8" y="8" width="144" height="26" rx="12" fill="#ffd1dc" ${SW}/>${[34,62,90,118].map(x=>`<circle cx="${x}" cy="21" r="6" fill="#fff" ${SW}/>`).join('')}<rect x="22" y="44" width="116" height="76" rx="12" fill="${on?'#ffb347':'#3a3550'}" ${SW}/>${on?'<rect x="30" y="52" width="100" height="60" rx="8" fill="#ffd27a" opacity=".6"/>':''}<rect x="44" y="40" width="72" height="8" rx="4" fill="#c9d1de" ${SW}/>`,'0 0 160 140'),
+ grill:(on)=>sv(`<ellipse cx="80" cy="134" rx="72" ry="6" fill="#000" opacity=".12"/><path d="M14 74 L146 74 L132 130 L28 130 Z" fill="#3a3a44" ${SW}/>${[34,54,74,94,114].map((x,i)=>`<circle cx="${x+6}" cy="${96+(i%2)*10}" r="${on?8:6}" fill="${on?'#ff5a3c':'#6a5a5a'}"/>`).join('')}<path d="M10 74 L150 74" stroke="${O}" stroke-width="7" stroke-linecap="round"/>${[30,50,70,90,110,130].map(x=>`<path d="M${x} 66 L${x} 82" stroke="#9aa3b5" stroke-width="5" stroke-linecap="round"/>`).join('')}<path d="M8 70 L152 70" stroke="#9aa3b5" stroke-width="5" stroke-linecap="round"/>`,'0 0 160 140'),
+ drinks:()=>sv(`<ellipse cx="80" cy="136" rx="70" ry="5" fill="#000" opacity=".12"/><rect x="18" y="6" width="124" height="128" rx="20" fill="#ff7aa2" ${SW}/><rect x="30" y="18" width="100" height="26" rx="10" fill="#ffe3ec" ${SW}/><rect x="36" y="70" width="88" height="60" rx="10" fill="#ffd0de" ${SW}/><rect x="66" y="56" width="28" height="16" rx="4" fill="#5a6378" ${SW}/><rect x="40" y="118" width="80" height="8" rx="4" fill="#c9d1de"/>`,'0 0 160 140'),
+ trash:()=>sv(`<ellipse cx="50" cy="126" rx="38" ry="5" fill="#000" opacity=".12"/><path d="M18 36 L82 36 L76 122 L24 122 Z" fill="#5cc28a" ${SW}/><path d="M36 50 L38 108 M50 50 L50 108 M64 50 L62 108" stroke="#3d9b6a" stroke-width="5" stroke-linecap="round"/><rect x="10" y="22" width="80" height="16" rx="7" fill="#7ad6a2" ${SW}/><rect x="40" y="12" width="20" height="12" rx="4" fill="#7ad6a2" ${SW}/>`,'0 0 100 130'),
+ plate:()=>sv(`<ellipse cx="80" cy="96" rx="74" ry="34" fill="#000" opacity=".1"/><ellipse cx="80" cy="88" rx="74" ry="36" fill="#fff" ${SW}/><ellipse cx="80" cy="88" rx="54" ry="24" fill="#f7fbff" stroke="#bcd8ff" stroke-width="5"/>`,'0 0 160 130')
+};
+/* customers */
+const SKIN=['#ffd9b8','#f2c094','#d99a6c','#a86b45','#7a4a2c','#ffe1c9'];
+const HAIR=['#3a2418','#6b3d1f','#f2c14e','#c0392b','#1d1d27','#9a9a9a','#e67e22'];
+const SHIRT=['#4a8fe0','#ff7aa2','#5cc28a','#ffb02e','#9b6bff','#ff5a3c','#36c2c2'];
+function person(p,mood){
+ const {skin,hair,style,shirt,glasses}=p;let back='',front='';
+ if(style==='long')back=`<path d="M20 66 Q16 18 60 20 Q104 18 100 66 L104 112 Q90 98 92 70 L28 70 Q30 98 16 112 Z" fill="${hair}" ${SW}/>`;
+ if(style==='short'||style==='long')front=`<path d="M24 60 Q22 22 60 22 Q98 22 96 60 Q88 40 60 40 Q34 42 24 60 Z" fill="${hair}" ${SW}/>`;
+ if(style==='bun')front=`<circle cx="60" cy="18" r="13" fill="${hair}" ${SW}/><path d="M24 60 Q22 24 60 24 Q98 24 96 60 Q86 40 60 42 Q34 42 24 60 Z" fill="${hair}" ${SW}/>`;
+ if(style==='curly')front=[[30,44],[42,30],[60,25],[78,30],[90,44],[26,58],[94,58]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="13" fill="${hair}" ${SW}/>`).join('');
+ if(style==='cap')front=`<path d="M24 54 Q24 20 60 20 Q96 20 96 54 Z" fill="${hair}" ${SW}/><path d="M60 50 L112 52 Q110 60 60 58 Z" fill="${hair}" ${SW}/>`;
+ if(style==='bald')front=`<path d="M30 48 Q40 34 50 40" stroke="#fff" stroke-width="4" fill="none" opacity=".5" stroke-linecap="round"/>`;
+ if(style==='chef')front=`<path d="M30 46 Q16 24 34 16 Q40 0 60 6 Q80 0 86 16 Q104 24 90 46 Z" fill="#fff" ${SW}/><rect x="30" y="38" width="60" height="14" rx="3" fill="#fff" ${SW}/>`;
+ const brow=mood==='angry'?`<path d="M38 52 L54 58 M82 52 L66 58" ${SW}/>`:mood==='sad'?`<path d="M40 56 L54 52 M80 56 L66 52" ${SW}/>`:'';
+ const mouth=mood==='happy'?`<path d="M46 78 Q60 94 74 78 Z" fill="#c0392b" ${SW}/>`:mood==='angry'?`<path d="M48 88 Q60 78 72 88" fill="none" ${SW}/>`:mood==='sad'?`<path d="M50 88 Q60 82 70 88" fill="none" ${SW}/>`:`<path d="M50 84 Q60 88 70 84" fill="none" ${SW}/>`;
+ const gl=glasses?`<circle cx="47" cy="64" r="10" fill="none" ${SW}/><circle cx="73" cy="64" r="10" fill="none" ${SW}/><path d="M57 64 L63 64" ${SW}/>`:'';
+ return sv(`${back}<path d="M10 172 Q12 108 60 104 Q108 108 110 172 Z" fill="${shirt}" ${SW}/><path d="M44 106 L60 124 L76 106" fill="none" ${SW}/><rect x="50" y="88" width="20" height="18" fill="${skin}" ${SW}/><circle cx="60" cy="62" r="36" fill="${skin}" ${SW}/><ellipse cx="22" cy="66" rx="5" ry="8" fill="${skin}" ${SW}/><ellipse cx="98" cy="66" rx="5" ry="8" fill="${skin}" ${SW}/>${front}<ellipse cx="44" cy="76" rx="7" ry="4" fill="#ff8a8a" opacity=".45"/><ellipse cx="76" cy="76" rx="7" ry="4" fill="#ff8a8a" opacity=".45"/><circle cx="47" cy="64" r="${mood==='angry'?4:5}" fill="#2a1a12"/><circle cx="73" cy="64" r="${mood==='angry'?4:5}" fill="#2a1a12"/><circle cx="49" cy="62" r="1.6" fill="#fff"/><circle cx="75" cy="62" r="1.6" fill="#fff"/>${gl}${brow}${mouth}`,'0 0 120 172');
+}
+function randomLook(){const pick=a=>a[Math.random()*a.length|0];return {skin:pick(SKIN),hair:pick(HAIR),style:pick(['short','long','bun','curly','cap','bald','short','long']),shirt:pick(SHIRT),glasses:Math.random()<.25}}
+const coinSVG=sv(`<circle cx="50" cy="50" r="40" fill="#ffc83d" ${SW}/><circle cx="50" cy="50" r="28" fill="none" stroke="#e09b0c" stroke-width="5"/><path d="M58 36 Q44 30 38 44 Q34 58 46 64 Q54 68 60 62 M34 46 L54 46 M34 54 L52 54" stroke="#b06f00" stroke-width="5" fill="none" stroke-linecap="round"/>${shine(36,34,8,4)}`);
+function money(v){ // banknote or coin art
+ if(v>=5){const c={5:'#a8b8c8',10:'#ff8a7a',20:'#6fb6ff',50:'#ffb347',100:'#8fd18f',200:'#ffe066'}[v]||'#ffe066';return sv(`<rect x="4" y="14" width="152" height="72" rx="8" fill="${c}" ${SW}/><rect x="14" y="24" width="132" height="52" rx="5" fill="none" stroke="#fff" stroke-width="3" opacity=".7"/><circle cx="46" cy="50" r="18" fill="#fff" opacity=".45"/><text x="112" y="62" font-family="Baloo 2,Fredoka,sans-serif" font-weight="800" font-size="34" text-anchor="middle" fill="${O}">${v}€</text>`,'0 0 160 100')}
+ const gold=v>=0.1&&v<1,big=v>=1;const fill=v===2?'#e9c46a':v===1?'#f0d48a':gold?'#ffcf4d':'#d98b52';
+ const lab=v>=1?v+'€':Math.round(v*100)+'';
+ return sv(`<circle cx="50" cy="50" r="44" fill="${fill}" ${SW}/>${v===2||v===1?`<circle cx="50" cy="50" r="28" fill="${v===2?'#f5f5f5':'#e9c46a'}" stroke="${O}" stroke-width="3"/>`:''}<text x="50" y="${v>=1?60:62}" font-family="Baloo 2,Fredoka,sans-serif" font-weight="800" font-size="${v>=1?28:34}" text-anchor="middle" fill="${O}">${lab}</text>`);
+}
+
+/* ===== On-screen German keyboard (QWERTZ) + umlaut bar for phones ===== */
+const OSK={el:null,bar:null,target:null,shift:false,coarse:matchMedia('(pointer:coarse)').matches,
+ rows:[['^','1','2','3','4','5','6','7','8','9','0','ß','⌫'],['q','w','e','r','t','z','u','i','o','p','ü','+'],['a','s','d','f','g','h','j','k','l','ö','ä','#','⏎'],['⇧','<','y','x','c','v','b','n','m',',','.','-','⇧'],['@','?','!',' ',':','€']],
+ init(){
+  const k=document.createElement('div');k.id='osk';k.innerHTML='<div class="oskh"><span>⌨️ Deutsche Tastatur</span><button data-ok="hide">✕</button></div><div class="oskk"></div>';document.body.appendChild(k);this.el=k;
+  const b=document.createElement('div');b.id='umbar';b.innerHTML=['ä','ö','ü','ß','Ä','Ö','Ü','€','@'].map(c=>`<button data-ch="${c}">${c}</button>`).join('');document.body.appendChild(b);this.bar=b;
+  const prevent=e=>{if(e.target.closest('button'))e.preventDefault()};k.addEventListener('pointerdown',prevent);b.addEventListener('pointerdown',prevent);k.addEventListener('mousedown',prevent);b.addEventListener('mousedown',prevent);
+  k.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;if(t.dataset.ok==='hide'){this.hide();return}this.press(t.dataset.ch)});
+  b.addEventListener('click',e=>{const t=e.target.closest('button');if(t)this.insert(t.dataset.ch)});
+  document.addEventListener('focusin',e=>{const t=e.target;if(t.matches&&t.matches('input[type=text],input:not([type]),textarea')&&t.closest('#scene,#modal')){this.target=t;this.show()}});
+  document.addEventListener('focusout',e=>{setTimeout(()=>{const a=document.activeElement;if(!a||!a.matches||!a.matches('input,textarea'))this.hide()},120)});
+  if(window.visualViewport)visualViewport.addEventListener('resize',()=>this.placeBar());this.draw();
+ },
+ draw(){this.el.querySelector('.oskk').innerHTML=this.rows.map(r=>`<div class="oskr">${r.map(c=>{const lab=c===' '?'Leertaste':c.length===1&&this.shift?c.toUpperCase():c;const cls=c===' '?'sp':['⌫','⏎','⇧'].includes(c)?'fn':['ä','ö','ü','ß'].includes(c)?'um':'';return `<button class="${cls} ${c==='⇧'&&this.shift?'on':''}" data-ch="${c}">${lab}</button>`}).join('')}</div>`).join('')},
+ press(c){if(typeof SFX!=='undefined'&&SAVE.sound)tone(1200+Math.random()*300,.025,'square',.025);
+  if(c==='⇧'){this.shift=!this.shift;this.draw();return}if(c==='⌫'){this.back();return}if(c==='⏎'){if(this.target&&this.target.tagName==='TEXTAREA')this.insert('\n');else if(this.target){this.target.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}))}return}
+  let ch=c;if(this.shift&&c.length===1){ch=c==='ß'?'ẞ':c.toUpperCase();this.shift=false;this.draw()}this.insert(ch)},
+ insert(ch){const t=this.target||document.activeElement;if(!t||!t.matches('input,textarea'))return;const s=t.selectionStart??t.value.length,e=t.selectionEnd??t.value.length;t.value=t.value.slice(0,s)+ch+t.value.slice(e);t.selectionStart=t.selectionEnd=s+ch.length;t.focus();t.dispatchEvent(new Event('input',{bubbles:true}))},
+ back(){const t=this.target;if(!t)return;const s=t.selectionStart,e=t.selectionEnd;if(s!==e){t.value=t.value.slice(0,s)+t.value.slice(e);t.selectionStart=t.selectionEnd=s}else if(s>0){t.value=t.value.slice(0,s-1)+t.value.slice(s);t.selectionStart=t.selectionEnd=s-1}t.focus();t.dispatchEvent(new Event('input',{bubbles:true}))},
+ show(){if(this.coarse){this.bar.classList.add('on');this.placeBar()}else if(!this.el.classList.contains('on')){this.el.classList.add('on');this.open=true;this.onchange&&this.onchange()}},
+ hide(){const was=this.open;this.el.classList.remove('on');this.bar.classList.remove('on');this.open=false;if(was&&this.onchange)this.onchange()},
+ height(){return this.open?this.el.offsetHeight:0},
+ placeBar(){if(!window.visualViewport)return;const v=visualViewport;this.bar.style.top=(v.offsetTop+v.height-48)+'px'}
+};
+/* forgiving German text helpers */
+const norm=s=>String(s||'').toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').replace(/[^a-z0-9@.,:;!?\- \n]/g,'').replace(/\s+/g,' ').trim();
+function lev(a,b){const m=a.length,n=b.length;if(!m)return n;if(!n)return m;const d=Array.from({length:m+1},(_,i)=>[i]);for(let j=1;j<=n;j++)d[0][j]=j;for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[m][n]}
+// compare one typed field with the expected answer → {ok, near, ascii}
+function checkField(typed,exp){const a=norm(typed),b=norm(exp);if(!a)return {ok:false};if(a===b){const ascii=/ae|oe|ue|ss/.test(typed.toLowerCase())&&/[äöüß]/i.test(exp)&&!/[äöüß]/i.test(typed);return {ok:true,ascii}}const d=lev(a,b);if(b.length>=5&&d<=1)return {ok:false,near:true};return {ok:false}}
+const digits=s=>String(s||'').replace(/\D/g,'');
+
+/* ================= Nikkis Postamt – listening + typing counter game ================= */
+const $=s=>document.querySelector(s);
+const pick=a=>a[Math.random()*a.length|0];
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let SAVE={};try{SAVE=JSON.parse(localStorage.getItem('postamt')||'{}')}catch(e){}
+SAVE.stars=SAVE.stars||{};if(SAVE.sound==null)SAVE.sound=true;
+function save(){try{localStorage.setItem('postamt',JSON.stringify(SAVE))}catch(e){}}
+if(!SAVE.subs){SAVE.en=true;SAVE.subs=1;save()}
+/* ---------- numbers & money ---------- */
+const ONES=['null','eins','zwei','drei','vier','fünf','sechs','sieben','acht','neun','zehn','elf','zwölf','dreizehn','vierzehn','fünfzehn','sechzehn','siebzehn','achtzehn','neunzehn'];
+const TENS=['','','zwanzig','dreißig','vierzig','fünfzig','sechzig','siebzig','achtzig','neunzig'];
+function zahl(n){if(n<20)return ONES[n];if(n===100)return 'hundert';if(n>100)return 'hundert'+zahl(n-100);const t=Math.floor(n/10),o=n%10;return o?(o===1?'ein':ONES[o])+'und'+TENS[t]:TENS[t]}
+const CNT=['','eine','zwei','drei','vier','fünf','sechs','sieben','acht','neun','zehn','elf','zwölf'];
+const euro=v=>v.toFixed(2).replace('.',',')+' €';
+const parseEuro=s=>{s=String(s||'').replace(/[€\s]|euro|eur/gi,'');if(!s)return NaN;if(/,/.test(s))s=s.replace(/\./g,'').replace(',','.');return parseFloat(s)};
+const same=(a,b)=>Math.abs(a-b)<.005;
+const r2=v=>Math.round(v*100)/100;
+const digWords=s=>String(s).split('').map(x=>ONES[+x]).join(', ');
+const spellOut=n=>n.split('').map(ch=>ch==='ß'?'Eszett':ch.toUpperCase()).join(', ');
+/* ---------- people & places ---------- */
+const PEOPLE=[['Frau','Jana','Jäger'],['Herr','Lukas','Brenner'],['Frau','Sophie','Weiß'],['Herr','Mehmet','Öztürk'],['Frau','Clara','Schröder'],['Herr','Jonas','Großmann'],['Frau','Lea','Müller'],['Herr','Felix','Krüger'],['Frau','Marta','Nowak'],['Herr','Tobias','Kühn'],['Frau','Hanna','Böhm'],['Herr','Paul','Strauß'],['Frau','Nele','Fuchs'],['Herr','David','Wöhler'],['Frau','Ida','Kästner'],['Herr','Ben','Schäfer']];
+const FIRST_F=['Anna','Laura','Mia','Emma','Julia','Sara'],FIRST_M=['Max','Leon','Tim','Jan','Erik','Noah'];
+const STREETS=['Lindenweg','Gartenstraße','Bahnhofstraße','Schillerstraße','Rosenweg','Mühlenweg','Goethestraße','Kirchplatz','Blumenstraße','Brückenstraße','Ahornweg','Hauptstraße'];
+const DE_CITIES=[['München','80331'],['Hamburg','20095'],['Köln','50667'],['Leipzig','04109'],['Düsseldorf','40213'],['Nürnberg','90402'],['Freiburg','79098'],['Lübeck','23552'],['Göttingen','37073']];
+const EU_CITIES=[['Wien','1010','Österreich','Austria'],['Salzburg','5020','Österreich','Austria'],['Rom','00184','Italien','Italy'],['Madrid','28013','Spanien','Spain'],['Paris','75001','Frankreich','France'],['Amsterdam','1012','Niederlande','the Netherlands'],['Brüssel','1000','Belgien','Belgium'],['Kopenhagen','1050','Dänemark','Denmark']];
+const MON=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'],MON_EN=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const ORD={1:'ersten',2:'zweiten',3:'dritten',5:'fünften',10:'zehnten',15:'fünfzehnten',20:'zwanzigsten'};
+function person3(){return pick(PEOPLE)}
+function addr(eu){const c=eu?pick(EU_CITIES):pick(DE_CITIES);return {street:pick(STREETS),nr:rnd(1,48),city:c[0],plz:c[1],land:eu?c[2]:'',landEn:eu?c[3]:''}}
+const addrDe=a=>`${a.street} ${a.nr}, Postleitzahl ${digWords(a.plz)}, ${a.city}${a.land?', in '+a.land:''}`;
+const addrTxt=a=>`${a.street} ${a.nr}\n${a.plz} ${a.city}${a.land?'\n'+a.land:''}`;
+const dat=anr=>anr==='Frau'?'Frau':'Herrn';
+/* ---------- prices ---------- */
+const PROD={
+ i_brief:['Standardbrief','bis 20 g',.95,20,'i'],i_gross:['Großbrief','bis 500 g',1.80,500,'i'],i_maxi:['Maxibrief','bis 1000 g',2.90,1000,'i'],i_paeck:['Päckchen','bis 2 kg',4.19,2000,'i'],i_p5:['Paket','bis 5 kg',7.69,5000,'i'],i_p10:['Paket','bis 10 kg',10.49,10000,'i'],i_p31:['Paket','bis 31,5 kg',18.99,31500,'i'],
+ e_brief:['Standardbrief','bis 20 g',1.25,20,'e'],e_gross:['Großbrief','bis 500 g',3.30,500,'e'],e_paeck:['Päckchen','bis 2 kg',10.99,2000,'e'],e_p5:['Paket','bis 5 kg',17.99,5000,'e'],e_p10:['Paket','bis 10 kg',22.99,10000,'e']};
+const EXTRA={ein:['Einschreiben',2.65,'registered'],exp:['Express',9.90,'express']};
+const LOW={i_brief:1,i_gross:21,i_maxi:501,i_paeck:1001,i_p5:2001,i_p10:5001,i_p31:10001,e_brief:1,e_gross:21,e_paeck:501,e_p5:2001,e_p10:5001};
+const isLetter=k=>/brief|gross|maxi/.test(k);
+const STAMPS=[['karte','Postkarte',.70,'postcard'],['brief','Standardbrief',.95,'standard letter'],['gross','Großbrief',1.80,'large letter'],['ausl','Brief ins Ausland (EU)',1.25,'letter abroad (EU)']];
+const kg=g=>g<1000?g+' g':(g/1000).toFixed(2).replace('.',',')+' kg';
+/* ---------- info board ---------- */
+const INFO=[['Öffnungszeiten: Mo–Fr 8–18 Uhr · Sa 9–13 Uhr · So geschlossen','Opening hours'],['Letzte Leerung: Mo–Fr 17:30 Uhr · Sa 12 Uhr','Last collection'],['Brief: Deutschland 1 Werktag · EU 3–4 Werktage · Welt 6–10 Werktage','Letter delivery times'],['Paket: Deutschland 2 Werktage · EU 4–6 Werktage','Parcel delivery times'],['Express: am nächsten Werktag bis 12 Uhr','Express: next working day by 12'],['Paket: höchstens 31,5 kg · Einschreiben: + 2,65 €','Parcel max 31.5 kg · registered +2.65 €']];
+const QUEST=[
+ {de:'Haben Sie am Samstag geöffnet?',en:'Are you open on Saturday?',kw:[['Ja',['ja']],['9 Uhr',['9','neun']],['13 Uhr',['13','dreizehn']]],sample:'Ja, am Samstag haben wir von 9 bis 13 Uhr geöffnet.'},
+ {de:'Wie lange braucht ein Brief nach Spanien?',en:'How long does a letter to Spain take?',kw:[['3',['3','drei']],['4',['4','vier']],['Werktage',['tag']]],sample:'Ein Brief nach Spanien braucht drei bis vier Werktage.'},
+ {de:'Wie schwer darf ein Paket höchstens sein?',en:'How heavy can a parcel be at most?',kw:[['31,5',['31,5','31.5','einunddreissig']],['Kilo',['kg','kilo']]],sample:'Ein Paket darf höchstens 31,5 Kilo schwer sein.'},
+ {de:'Wann kommt ein Express-Paket an?',en:'When does an express parcel arrive?',kw:[['am nächsten Tag',['naechsten','morgen']],['bis 12 Uhr',['12','zwoelf','mittag']]],sample:'Ein Express-Paket kommt am nächsten Werktag bis 12 Uhr an.'},
+ {de:'Kann ich am Sonntag ein Paket abholen?',en:'Can I pick up a parcel on Sunday?',kw:[['Nein / leider nicht',['nein','leider','nicht','geschlossen']],['Sonntag geschlossen',['geschlossen','zu','nicht geoeffnet','nicht offen']]],sample:'Nein, leider nicht. Am Sonntag haben wir geschlossen.'},
+ {de:'Wie lange braucht ein Paket nach Hamburg?',en:'How long does a parcel to Hamburg take?',kw:[['2',['2','zwei']],['Werktage',['tag']]],sample:'Ein Paket nach Hamburg braucht ungefähr zwei Werktage.'},
+ {de:'Was kostet ein Einschreiben extra?',en:'How much extra is registered mail?',kw:[['2,65 €',['2,65','2.65','zwei euro fuenfundsechzig']]],sample:'Ein Einschreiben kostet 2,65 Euro extra.'},
+ {de:'Bis wann muss ich heute einen Brief abgeben? Heute ist Mittwoch.',en:'By when do I have to hand in a letter today? It is Wednesday.',kw:[['17:30 Uhr',['17:30','17.30','halb sechs','17 uhr 30','siebzehn uhr dreissig']]],sample:'Sie müssen den Brief bis 17:30 Uhr abgeben.'}
+];
+/* ---------- customer generators ---------- */
+let CID=0;
+function makeCustomer(kind,opt){
+ const c={id:++CID,kind,look:randomLook(),f:{},pat:1,state:'wait',pts:null,opt:opt||{}};
+ const P=person3();c.anr=P[0];c.first=P[1];c.last=P[2];
+ const G_=(G&&G.d)||0;
+ if(kind==='versand'){
+  const eu=!!(opt&&opt.eu);const keys=Object.keys(PROD).filter(k=>PROD[k][4]===(eu?'e':'i'));const k=pick(keys);const w=rnd(LOW[k],PROD[k][3]);
+  const extra=isLetter(k)?(Math.random()<.6?'ein':''):(Math.random()<.45?'exp':'');
+  const R=person3();const a=addr(eu);const item=isLetter(k)?(k.includes('brief')?'diesen Brief':'diesen großen Umschlag'):'dieses Paket';
+  const ex={ein:'Bitte als Einschreiben – da sind wichtige Papiere drin.',exp:'Es ist sehr eilig! Bitte mit Express.','':pick(['Es ist nicht eilig.','Normal, bitte – es ist nicht eilig.'])}[extra];
+  const exEn={ein:'Registered, please – there are important papers inside.',exp:"It's very urgent! Express, please.",'':"It's not urgent."}[extra];
+  c.v={k,w,extra,R,a,item};c.total=r2(PROD[k][2]+(extra?EXTRA[extra][1]:0));
+  c.de=`Guten Tag! Ich möchte ${item} nach ${a.city} schicken. ${ex} Können Sie bitte die Adresse schreiben? Ich habe meine Brille vergessen. Es geht an ${dat(R[0])} ${R[1]} ${R[2]}. Den Nachnamen buchstabiere ich: ${spellOut(R[2])}. Die Adresse ist ${addrDe(a)}.`;
+  c.en=`Hello! I'd like to send this to ${a.city}. ${exEn} Could you write the address? I forgot my glasses. It's for ${R[0]==='Frau'?'Ms':'Mr'} ${R[1]} ${R[2]}, ${a.street} ${a.nr}, ${a.plz} ${a.city}${a.land?', '+a.landEn:''}.`;
+ }
+ if(kind==='marken'){
+  const n=G_>=1?3:2;const ts=shuf(STAMPS).slice(0,n).map(s=>({s,n:rnd(1,10)}));let corr=null;
+  if(G_>=2&&Math.random()<.6){const t0=ts[0];let nn=t0.n;while(nn===t0.n)nn=rnd(1,10);corr={from:t0.n,s:t0.s};t0.n=nn}
+  const land=pick(['Italien','Spanien','Frankreich','Österreich']);
+  const ph=t=>{const one=t.n===1;return {karte:one?'eine Briefmarke für eine Postkarte':`${CNT[t.n]} Briefmarken für Postkarten`,brief:one?'eine für einen Standardbrief':`${CNT[t.n]} für Standardbriefe`,gross:one?'eine für einen Großbrief':`${CNT[t.n]} für Großbriefe`,ausl:one?`eine für einen Brief nach ${land}`:`${CNT[t.n]} für Briefe nach ${land}`}[t.s[0]]};
+  const list=ts.map(t=>corr&&t===ts[0]?{...t,n:corr.from}:t);
+  c.m={ts};c.total=r2(ts.reduce((a,t)=>a+t.n*t.s[2],0));
+  c.de=`Hallo! Ich hätte gern ${list.slice(0,-1).map(ph).join(', ')} und ${ph(list[list.length-1])}.${corr?` Ach nein, Moment – nicht ${corr.from===1?'eine':CNT[corr.from]}, sondern ${CNT[ts[0].n]} für ${{karte:'Postkarten',brief:'Standardbriefe',gross:'Großbriefe',ausl:'Briefe ins Ausland'}[ts[0].s[0]]}!`:''}`;
+  c.en=`Hi! I'd like stamps: ${ts.map(t=>t.n+' × '+t.s[3]).join(', ')}.${corr?' (They change one number while speaking!)':''}`;
+ }
+ if(kind==='abholung'){
+  const mode=(opt&&opt.mode)||'own';const nr=String(rnd(100000,999999));const fach=pick(['A','B','C'])+rnd(1,6);
+  c.a={mode,nr,fach};
+  if(mode!=='own'){const P2=pick(PEOPLE.filter(p=>p[2]!==c.last));c.a.cust=[c.anr,c.first,c.last];c.anr=P2[0];c.first=P2[1];c.last=P2[2]}
+  // c.first/c.last = parcel owner; c.a.cust = person at the counter (if someone else)
+  const who=mode==='own'?'':`für ${c.anr==='Frau'?'meine Nachbarin':'meinen Nachbarn'} `;
+  const last4=nr.slice(-4);
+  c.de=mode==='own'?`Guten Tag, ich möchte ein Paket abholen. Ich habe diese Karte im Briefkasten gefunden. Mein Name ist ${c.first} ${c.last} – ${spellOut(c.last)}. Die Sendungsnummer endet auf ${digWords(last4)}. Hier ist mein Ausweis.`
+   :`Guten Tag, ich möchte ein Paket ${who}abholen. ${c.anr==='Frau'?'Sie':'Er'} heißt ${c.first} ${c.last}, ${spellOut(c.last)}. Die Nummer endet auf ${digWords(last4)}. ${mode==='vollmacht'?`Hier sind die Vollmacht von ${c.anr==='Frau'?'ihr':'ihm'} und mein Ausweis.`:`Eine Vollmacht habe ich leider nicht, aber ich wohne direkt neben ${c.anr==='Frau'?'ihr':'ihm'}! Das ist doch kein Problem, oder?`}`;
+  c.en=mode==='own'?`I'd like to pick up a parcel. My name is ${c.first} ${c.last}. The tracking number ends in ${last4}. Here is my ID.`:`I'd like to pick up a parcel for my neighbour, ${c.first} ${c.last}. The number ends in ${last4}. ${mode==='vollmacht'?'Here is the authorisation and my ID.':"I don't have an authorisation, but I live right next door! That's no problem, is it?"}`;
+  // shelf with decoys
+  const sh=[];const used=new Set([fach]);const free=()=>{let f;do{f=pick(['A','B','C'])+rnd(1,6)}while(used.has(f));used.add(f);return f};
+  sh.push({first:c.first,last:c.last,nr,fach});
+  sh.push({first:pick(c.anr==='Frau'?FIRST_F:FIRST_M),last:c.last,nr:String(rnd(100000,999999)).slice(0,2)+last4,fach:free()});
+  sh.push({first:c.first,last:c.last,nr:String(rnd(100000,999999)),fach:free()});
+  const near=c.last.replace(/ä/,'a').replace(/ö/,'o').replace(/ü/,'u').replace(/ß/,'ss');sh.push({first:c.first,last:near!==c.last?near:c.last+'s',nr:String(rnd(10,99))+last4,fach:free()});
+  shuf(PEOPLE).slice(0,7).forEach(p=>sh.push({first:p[1],last:p[2],nr:String(rnd(100000,999999)),fach:free()}));
+  c.a.shelf=sh;
+ }
+ if(kind==='nachsende'){
+  const o=addr(false),n=addr(false);while(n.city===o.city)Object.assign(n,addr(false));const day=pick([1,2,3,5,10,15,20]),mon=rnd(0,11),dur=pick([6,12]);
+  c.n={o,n,day,mon,dur};c.total=dur===6?29.90:34.90;
+  c.de=`Guten Tag! Ich ziehe bald um und möchte einen Nachsendeauftrag machen. Mein Name ist ${c.first} ${c.last}, ${spellOut(c.last)}. Meine alte Adresse ist ${addrDe(o)}. Die neue Adresse ist ${addrDe(n)}. Bitte ab dem ${ORD[day]} ${MON[mon]}, für ${dur===6?'sechs':'zwölf'} Monate.`;
+  c.en=`I'm moving and want my post forwarded. Name ${c.first} ${c.last}. Old address: ${o.street} ${o.nr}, ${o.plz} ${o.city}. New: ${n.street} ${n.nr}, ${n.plz} ${n.city}. From ${day} ${MON_EN[mon]}, for ${dur} months.`;
+ }
+ if(kind==='schaden'){
+  const prob=pick(['kaputt','verloren','kaputt']);const IN=[['eine Teekanne aus Porzellan','Teekanne','a porcelain teapot',['teekanne','kanne']],['ein Pullover für meine Tochter','Pullover','a jumper',['pullover','pulli']],['zwei Bücher','Bücher','two books',['buch','buecher']],['eine Kamera','Kamera','a camera',['kamera']],['Weihnachtsgeschenke für meine Familie','Geschenke','Christmas presents',['geschenk']],['ein Spiegel','Spiegel','a mirror',['spiegel']]];
+  const inh=pick(IN);const wert=rnd(25,180);const nr=String(rnd(1000000000,9999999999));
+  c.s={prob,inh,wert,nr};
+  const pd=prob==='kaputt'?'Mein Paket ist total kaputt angekommen! Der Karton war nass und ganz zerdrückt.':'Mein Paket ist seit drei Wochen nicht angekommen! Wo ist es?';
+  c.de=`Also, ich bin wirklich sauer! ${pd} Die Sendungsnummer ist ${nr.match(/../g).map(digWords).join(' – ')}. Drin war ${inh[0]}. Das hat ${zahl(wert)} Euro gekostet. Was machen Sie jetzt?`;
+  c.en=`I'm really annoyed! ${prob==='kaputt'?'My parcel arrived completely broken – the box was wet and crushed.':"My parcel hasn't arrived for three weeks!"} Tracking number ${nr}. Inside was ${inh[2]}. It cost ${wert} euros.`;
+ }
+ if(kind==='auskunft'){const q=pick(QUEST.filter(q=>!(G&&G.usedQ||[]).includes(q.de)));(G.usedQ=G.usedQ||[]).push(q.de);c.q=q;c.de=`Entschuldigung, eine Frage: ${q.de}`;c.en=`Excuse me, a question: ${q.en}`}
+ return c;
+}
+/* ---------- days ---------- */
+const DAYS=[
+ {de:'Erster Tag am Schalter',en:'First day at the counter',col:'#ffe58a',text:1,pat:300,plan:[[1,'marken'],[20,'versand'],[50,'auskunft'],[80,'abholung',{mode:'own'}],[110,'versand']]},
+ {de:'Pakete in alle Welt',en:'Parcels all over the world',col:'#bfe6ff',text:1,pat:270,plan:[[1,'versand',{eu:1}],[25,'abholung',{mode:'vollmacht'}],[55,'nachsende'],[95,'marken'],[125,'auskunft'],[155,'versand',{eu:1}]]},
+ {de:'Ärger am Schalter',en:'Trouble at the counter',col:'#ffc8c8',text:0,pat:250,plan:[[1,'schaden'],[30,'abholung',{mode:'missing'}],[60,'versand'],[90,'marken'],[115,'nachsende'],[150,'schaden'],[180,'auskunft']]},
+ {de:'Weihnachtsstress',en:'Christmas rush',col:'#c8f5dd',text:0,pat:220,plan:[[1,'versand',{eu:1}],[15,'marken'],[35,'abholung',{mode:'own'}],[55,'schaden'],[75,'nachsende'],[95,'auskunft'],[115,'versand'],[135,'abholung',{mode:'missing'}],[155,'marken']]}
+];
+const KIND={versand:['📦','Versand','sending'],marken:['🏷️','Briefmarken','stamps'],abholung:['🔎','Abholung','pick-up'],nachsende:['📝','Nachsendeauftrag','mail forwarding'],schaden:['⚠️','Schaden','damage/loss'],auskunft:['ℹ️','Auskunft','information']};
+/* ---------- sound engine: effects, cooking ambience, music ---------- */
+if(SAVE.music==null)SAVE.music=true;if(!SAVE.voice)SAVE.voice='gast';if(SAVE.en==null)SAVE.en=false;
+let AC=null,MASTER,SFXG,MUSG,AMBG,NOISE=null;
+function ac(){
+ if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();MASTER=AC.createGain();MASTER.gain.value=.9;MASTER.connect(AC.destination);
+  SFXG=AC.createGain();SFXG.connect(MASTER);MUSG=AC.createGain();MUSG.gain.value=SAVE.music?.32:0;MUSG.connect(MASTER);AMBG=AC.createGain();AMBG.connect(MASTER);
+  const b=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate),x=b.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=Math.random()*2-1;NOISE=b;initAmb()}catch(e){AC=null}}
+ if(AC&&AC.state==='suspended')AC.resume();SFXG&&(SFXG.gain.value=SAVE.sound?1:0);AMBG&&(AMBG.gain.value=SAVE.sound?1:0);return AC}
+document.addEventListener('pointerdown',()=>{ac();if(SAVE.music)Music.start()},{capture:true});
+function env(g,t,a,d,v){g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+d)}
+function tone(f,d,type,vol,slide,when,dest){if(!SAVE.sound&&dest!==MUSG)return;const a=ac();if(!a)return;const t=a.currentTime+(when||0);const o=a.createOscillator(),g=a.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);env(g,t,.008,d,vol||.15);o.connect(g);g.connect(dest||SFXG);o.start(t);o.stop(t+d+.05)}
+function nz(d,vol,type,freq,q,when,dest){if(!SAVE.sound&&dest!==MUSG)return;const a=ac();if(!a)return;const t=a.currentTime+(when||0);const s=a.createBufferSource();s.buffer=NOISE;const f=a.createBiquadFilter();f.type=type||'highpass';f.frequency.value=freq||1000;f.Q.value=q||1;const g=a.createGain();env(g,t,.004,d,vol||.2);s.connect(f);f.connect(g);g.connect(dest||SFXG);s.start(t,Math.random());s.stop(t+d+.05)}
+const SFX={
+ click:()=>tone(900,.05,'triangle',.06,1200),
+ pick:()=>{tone(500,.07,'triangle',.12,820);nz(.04,.05,'highpass',4000)},
+ drop:()=>{tone(260,.09,'sine',.18,140);nz(.05,.06,'lowpass',900)},
+ clink:()=>{tone(2100,.12,'triangle',.06);tone(2800,.1,'sine',.05,null,.03)},
+ chop:()=>{nz(.05,.35,'bandpass',2600,1.5);tone(180,.06,'square',.08,90);nz(.03,.2,'highpass',5000,1,.02)},
+ splash:()=>nz(.35,.15,'bandpass',1200,.8),
+ sizzleStart:()=>nz(.6,.18,'highpass',3500),
+ ovenDoor:()=>{tone(140,.18,'square',.06,90);nz(.12,.1,'lowpass',500)},
+ ding:()=>{tone(1318,.5,'sine',.13);tone(1760,.6,'sine',.08,null,.12)},
+ combo:()=>[784,988,1175,1568].forEach((f,i)=>tone(f,.18,'triangle',.08,null,i*.07)),
+ coin:()=>{tone(1976,.09,'square',.05);tone(2637,.35,'square',.05,null,.08)},
+ kaching:()=>{nz(.08,.25,'bandpass',3000,2);tone(2093,.5,'triangle',.1,null,.05);tone(2637,.6,'triangle',.08,null,.12);tone(3136,.7,'sine',.06,null,.2)},
+ bad:()=>{tone(220,.18,'square',.06,160);tone(165,.25,'square',.06,110,.15)},
+ happy:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.13,'triangle',.1,null,i*.07)),
+ angry:()=>{tone(150,.5,'sawtooth',.06,90);nz(.4,.05,'lowpass',400)},
+ burn:()=>{nz(.8,.2,'lowpass',700);tone(110,.7,'sawtooth',.06,55)},
+ trash:()=>{nz(.25,.3,'bandpass',800,.7);tone(120,.2,'square',.06,70,.05)},
+ bell:()=>{tone(1568,.6,'sine',.11);tone(1175,.9,'sine',.1,null,.22);tone(3136,.25,'sine',.03)},
+ step:()=>nz(.05,.08,'lowpass',600),
+ tick:()=>tone(2400,.03,'square',.04),
+ brew:()=>{nz(1.6,.08,'bandpass',900,3);tone(300,.4,'sine',.04,600)},
+ pssh:()=>nz(.5,.12,'highpass',2500),
+ star:(i)=>tone([784,988,1319][i]||1319,.4,'triangle',.12,null),
+ fanfare:()=>[523,659,784,1047,784,1047].forEach((f,i)=>tone(f,i===5?.6:.15,'square',.05,null,i*.12)),
+ pop:()=>tone(700,.08,'sine',.1,1400)
+};
+/* guest babble (cute gibberish voices instead of narrating everything) */
+function babble(n,pitch,mood){if(!SAVE.sound)return;const base=pitch||(220+Math.random()*260);for(let i=0;i<(n||6);i++){const f=base*(mood==='angry'?.7:1)*(1+(Math.random()*.5-.2)+(mood==='happy'?i*.04:0));tone(f,.07,'square',.035,f*(mood==='angry'?.8:1.15),i*.085);tone(f*2,.05,'sine',.03,null,i*.085)}}
+/* cooking ambience: continuous loops that follow what is on the stove */
+const AMB={};
+function initAmb(){
+ const mk=(type,freq,q)=>{const s=AC.createBufferSource();s.buffer=NOISE;s.loop=true;const f=AC.createBiquadFilter();f.type=type;f.frequency.value=freq;f.Q.value=q||1;const g=AC.createGain();g.gain.value=0;s.connect(f);f.connect(g);g.connect(AMBG);s.start();return g};
+ AMB.sizzle=mk('highpass',4200,.7);AMB.whirr=mk('bandpass',700,4);AMB.fire=mk('lowpass',350,.7);
+ const o=AC.createOscillator();o.type='sine';o.frequency.value=58;const g=AC.createGain();g.gain.value=0;o.connect(g);g.connect(AMBG);o.start();AMB.hum=g;
+}
+let ambT={bub:0,crack:0,tick:0};
+function setAmb(name,v){if(!AC||!AMB[name])return;AMB[name].gain.setTargetAtTime(SAVE.sound?v:0,AC.currentTime,.12)}
+function ambience(dt){
+ if(!AC||!G)return;const s=G.st;const live=!G.paused&&!G.ended;
+ const pan=live&&s.pan.item&&s.pan.item!=='burnt';setAmb('sizzle',pan?(s.pan.done?.05:.09)*(1+Math.sin(G.t*9)*.25):0);
+ setAmb('whirr',live&&s.drinks.brew?.09:0);
+ setAmb('hum',live&&s.oven.item&&s.oven.item!=='burnt'?.05:0);
+ const grill=live&&s.grill.item&&s.grill.item!=='burnt';setAmb('fire',grill?.07:0);
+ if(!live)return;
+ ambT.bub-=dt;if(s.pot.items.length&&!s.pot.res&&ambT.bub<=0){tone(140+Math.random()*160,.09,'sine',.07,320+Math.random()*200);ambT.bub=.12+Math.random()*.25}
+ ambT.crack-=dt;if(grill&&ambT.crack<=0){nz(.02,.18,'highpass',3000);ambT.crack=.05+Math.random()*.3}
+ ambT.tick-=dt;const warn=['pan','grill','oven'].some(k=>s[k].done&&s[k].item!=='burnt'&&s[k].t>BURN[k]-4);if(warn&&ambT.tick<=0){SFX.tick();ambT.tick=.35}
+}
+/* background music: a cheerful little café loop */
+const Music={on:false,next:0,step:0,timer:null,
+ start(){if(!SAVE.music||this.on)return;if(!ac())return;this.on=true;this.next=AC.currentTime+.1;this.timer=setInterval(()=>this.tick(),60)},
+ stop(){this.on=false;clearInterval(this.timer)},
+ tick(){const bpm=112,s16=60/bpm/4;while(this.next<AC.currentTime+.25){this.play(this.step,this.next);this.next+=s16;this.step=(this.step+1)%128}},
+ play(st,t){const w=t-AC.currentTime;const bar=Math.floor(st/16)%8,b=st%16;
+  const CH=[[48,55,64],[45,52,60],[41,48,57],[43,50,59],[48,55,64],[45,52,60],[41,48,57],[43,47,55]];const c=CH[bar];const mf=n=>440*Math.pow(2,(n-69)/12);
+  if(b===0||b===8)tone(mf(c[0]-12),.35,'triangle',.18,null,w,MUSG);
+  if(b%4===2)c.forEach(n=>tone(mf(n+12),.12,'triangle',.035,null,w,MUSG));
+  if(b%2===0)nz(.03,b%4===0?.05:.025,'highpass',7000,1,w,MUSG);
+  const MEL=[[76,null,79,null,81,79,76,null,74,null,76,null,72,null,null,null],[72,null,76,null,79,null,76,74,72,null,69,null,72,null,null,null],[77,null,76,null,74,null,72,null,69,null,72,null,74,76,null,null],[74,null,null,72,71,null,74,null,79,null,77,null,74,null,null,null]];
+  const m=MEL[bar%4][b];if(m&&!(bar>=4&&b>12))tone(mf(m),.22,'square',.03,null,w,MUSG),tone(mf(m+12),.12,'sine',.02,null,w,MUSG);
+ }};
+function setMusic(on){SAVE.music=on;save();if(MUSG)MUSG.gain.setTargetAtTime(on?.32:0,AC.currentTime,.2);if(on)Music.start()}
+/* ---------- speech: only the guests talk; everything else is sound ---------- */
+const TTS={ok:'speechSynthesis' in window,v:null};
+function loadV(){try{const vs=speechSynthesis.getVoices().filter(v=>/^de/i.test(v.lang));TTS.v=vs.find(v=>/de-DE/i.test(v.lang)&&/Google|Anna|Helena|Petra|Katja/i.test(v.name))||vs.find(v=>/de-DE/i.test(v.lang))||vs[0]||null}catch(e){}}
+if(TTS.ok){loadV();try{speechSynthesis.onvoiceschanged=loadV}catch(e){}}
+// cat: 'tap' = you pressed 🔊 (always) · 'guest' = orders & prices (unless voice off) · 'auto' = narration (only if voice = alles)
+function say(t,o){o=o||{};const cat=o.cat||'tap';if(!TTS.ok)return;if(cat==='guest'&&SAVE.voice==='aus')return;if(cat==='auto'&&SAVE.voice!=='alles')return;
+ try{if(!o.queue)speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='de-DE';if(TTS.v)u.voice=TTS.v;u.rate=o.rate||.95;u.pitch=o.pitch||1;speechSynthesis.speak(u)}catch(e){}}
+const VOICE={gast:['🗣️','Gäste'],alles:['📢','alles'],aus:['🤐','aus']};
+
+SFX.stamp=()=>{tone(120,.12,'square',.12,60);nz(.08,.18,'lowpass',600)};
+SFX.scale=()=>{tone(1800,.06,'square',.04);tone(2200,.08,'square',.04,null,.08)};
+SFX.doorbell=()=>{tone(784,.25,'sine',.08);tone(659,.4,'sine',.08,null,.22)};
+function ambience(dt){}
+/* ---------- art ---------- */
+const BOX=sv(`<path d="M10 40 L60 18 L110 40 L110 98 L60 120 L10 98 Z" fill="#d9a066" ${SW}/><path d="M10 40 L60 62 L110 40 M60 62 L60 120" fill="none" ${SW}/><path d="M35 29 L85 51 L85 70" fill="none" stroke="#f3e2b3" stroke-width="10"/><path d="M35 29 L85 51 L85 70" fill="none" stroke="${O}" stroke-width="2"/>`,'0 0 120 130');
+const ENV=sv(`<rect x="6" y="20" width="128" height="80" rx="8" fill="#fff8e0" ${SW}/><path d="M6 24 L70 66 L134 24" fill="none" ${SW}/><rect x="104" y="28" width="22" height="26" rx="2" fill="#ff7aa2" stroke="${O}" stroke-width="3"/>`,'0 0 140 120');
+const BIGENV=sv(`<rect x="10" y="6" width="100" height="128" rx="8" fill="#f3d49a" ${SW}/><path d="M10 10 L60 50 L110 10" fill="none" ${SW}/><rect x="80" y="70" width="22" height="26" rx="2" fill="#6fb6ff" stroke="${O}" stroke-width="3"/>`,'0 0 120 140');
+const CARD_ID=(n,photo)=>`<div class="idcard"><div class="idt">PERSONALAUSWEIS</div><div class="idp">${photo}</div><div class="idn"><small>Name</small><b>${esc(n)}</b></div></div>`;
+function scaleSVG(w){return sv(`<rect x="10" y="70" width="180" height="30" rx="10" fill="#9aa7bd" ${SW}/><rect x="30" y="58" width="140" height="14" rx="5" fill="#cfd8e6" ${SW}/><rect x="60" y="78" width="80" height="16" rx="4" fill="#1d2b22" stroke="${O}" stroke-width="3"/><text x="100" y="91" text-anchor="middle" font-family="monospace" font-weight="700" font-size="13" fill="#7dff9a">${w}</text>`,'0 0 200 110')}
+/* ---------- layout ---------- */
+const LAY={L:{W:1280,H:720,scene:[12,60,430,652],work:[454,60,814,652]},P:{W:540,H:960,scene:[4,50,532,330],work:[4,386,532,570]}};
+let LY='L',SC=1;
+function layout(){const w=innerWidth,h=innerHeight-(typeof OSK!=='undefined'?OSK.height():0);LY=(w<h&&w<900)?'P':'L';const L=LAY[LY];SC=Math.min(w/L.W,h/L.H);const st=$('#stage');st.style.width=L.W+'px';st.style.height=L.H+'px';st.style.transform=`translate(${(w-L.W*SC)/2}px,${(h-L.H*SC)/2}px) scale(${SC})`;st.className=LY;if(G)placeAll()}
+addEventListener('resize',layout);
+const pos=(el,[x,y,w,h])=>{if(!el)return;el.style.left=x+'px';el.style.top=y+'px';el.style.width=w+'px';el.style.height=h+'px'};
+/* ---------- state ---------- */
+let G=null,last=0;
+function newGame(d){
+ const D=DAYS[d];G={d,D,t:0,paused:false,ended:false,planI:0,queue:[],cur:null,all:[],tool:'versand',usedQ:[]};
+ $('#scene').innerHTML=`<div class="pbg"></div><div class="counter" id="counter"></div><div class="work" id="work"><div class="tabs" id="tabs"></div><div class="app" id="app"></div></div>`;
+ placeAll();hud();renderScene();renderTabs();renderApp();last=0;requestAnimationFrame(loop);
+ hint(`<b>${esc(D.de)}</b> – Die Post ist offen! Kunden stellen sich an. <i class="ie">The post office is open! Customers will queue up.</i>`,4000);
+}
+function placeAll(){const L=LAY[LY];pos($('#counter'),L.scene);pos($('#work'),L.work)}
+const pts=()=>G.all.reduce((a,c)=>a+(c.pts||0),0);
+function hud(){if(!G)return;$('#hud').innerHTML=`<button class="hb" id="hpause">⏸</button><div class="hp day">Tag ${G.d+1}<span class="dn2"> · ${esc(G.D.de)}</span></div><div class="hp">👥 <b id="hq">${G.all.filter(c=>c.state==='done'||c.state==='left').length}</b>/${G.D.plan.length}</div><div class="hp">⭐ <b id="hpts">${pts()}</b></div><span style="flex:1"></span><button class="hb" id="hsnd">${SAVE.sound?'🔊':'🔇'}</button><button class="hb ${SAVE.music?'on':''}" id="hmus">🎵</button><button class="hb ${SAVE.en?'on':''}" id="hen">EN</button>`}
+/* ---------- scene ---------- */
+function renderScene(){
+ const el=$('#counter');if(!el)return;const c=G.cur;
+ const q=G.queue.map(x=>`<div class="qp ${x.pat<.3?'low':''}" style="--p:${Math.round(x.pat*100)}"><div class="qf">${person(x.look,x.pat<.3?'angry':'neutral')}</div><div class="qbar"><i></i></div></div>`).join('');
+ let bub='',items='';
+ if(c){const show=G.D.text||c.reveal;
+  bub=`<div class="bub ${c.angry?'mad':''}">${show?`<div class="btxt">„${esc(c.de)}“</div><i class="ie">${esc(c.en)}</i>`:'<div class="btxt hid2">🎧 Hören Sie genau zu! <i class="ie">Listen carefully – the text is hidden today.</i></div>'}
+  <div class="bbtn"><button class="mini3" id="brep">🔊 Nochmal</button><button class="mini3" id="bslow">🐢 Langsam</button>${G.D.text?'':`<button class="mini3" id="bshow">${c.reveal?'Text ✓':'👀 Text (−1 ⭐)'}</button>`}${c.say2?`<div class="say2">„${esc(c.say2)}“<i class="ie">${esc(c.say2en||'')}</i></div>`:''}</div></div>`;
+  if(c.kind==='versand')items=`<div class="item ${c.f.w?'onscale':''}">${c.v.k.includes('brief')?ENV:isLetter(c.v.k)?BIGENV:BOX}</div>`;
+  if(c.kind==='abholung'){items=`<div class="docs">${CARD_ID(c.a.cust?c.a.cust[1]+' '+c.a.cust[2]:c.first+' '+c.last,'🙂')}${c.a.mode==='vollmacht'?`<div class="vm"><b>Vollmacht</b><small>Ich erlaube ${esc(c.a.cust[1]+' '+c.a.cust[2])}, mein Paket abzuholen.</small><i>${esc(c.first[0]+'. '+c.last)}</i></div>`:''}</div>`;if(c.f.fach&&c.f.dec==='ja')items+=`<div class="item r">${BOX}</div>`}
+ }
+ el.innerHTML=`<div class="wall"><div class="psign">✉ NIKKIS POST</div><div class="clock">🕘</div></div>
+ <div class="queue">${q||''}</div>
+ ${c?`<div class="cust ${c.mood||''}">${person(c.look,c.mood||'neutral')}</div>${bub}`:`<div class="nobody">${G.queue.length?`<button class="big" id="next">🔔 Der Nächste, bitte!</button><i class="ie">Call the next customer</i>`:'<div class="emp">Niemand da … ☕<i class="ie">Nobody here yet</i></div>'}</div>`}
+ <div class="desk2"><div class="scale">${scaleSVG(c&&c.kind==='versand'&&c.f.w?kg(c.v.w):'0 g')}</div>${items}</div>
+ ${G.queue.length&&c?`<button class="mini3 calm" id="calm">🙏 Einen Moment, bitte!</button>`:''}`;
+}
+function renderQueue(){document.querySelectorAll('.qp').forEach((e,i)=>{const x=G.queue[i];if(x){e.style.setProperty('--p',Math.round(x.pat*100));e.classList.toggle('low',x.pat<.3)}})}
+/* ---------- tools ---------- */
+function renderTabs(){$('#tabs').innerHTML=Object.keys(KIND).map(k=>`<button class="${G.tool===k?'on':''}" data-tool="${k}">${KIND[k][0]} ${KIND[k][1]}</button>`).join('')}
+const F=(k,ph,cls,extra)=>`<input data-f="${k}" class="${cls||''}" value="${esc(G.cur&&G.cur.f[k]||'')}" placeholder="${esc(ph||'')}" ${extra||''} autocomplete="off">`;
+const TA=(k,ph)=>`<textarea data-f="${k}" placeholder="${esc(ph||'')}">${esc(G.cur&&G.cur.f[k]||'')}</textarea>`;
+function kasse(){const c=G.cur;if(!c)return '';
+ return `<div class="kasse"><div class="kt">💶 Kasse</div><label>Betrag <i class="ie">amount</i>${F('bet','0,00 €','money','inputmode="decimal"')}</label>${c.paid?`<div class="paid">Kunde gibt: <b>${euro(c.paid)}</b></div><label>Rückgeld <i class="ie">change</i>${F('rg','0,00 €','money','inputmode="decimal"')}</label><button class="big" data-submit="1">✅ Fertig</button>`:`<button class="big" id="kassieren">Das macht …</button>`}</div>`}
+function renderApp(){
+ const a=$('#app');if(!a)return;const c=G.cur,tool=G.tool;const v=k=>c?c.f[k]:'';
+ let h='';
+ if(tool==='versand'){
+  const row=k=>{const p=PROD[k];return `<button class="prow ${v('prod')===k?'on':''}" data-prod="${k}"><span>${p[0]}</span><small>${p[1]}</small><b>${euro(p[2])}</b></button>`};
+  h=`<div class="two"><div class="col">
+   <div class="sec"><div class="st">1 · Wiegen <i class="ie">weigh</i></div><button class="mini3 bigger" id="wiegen">⚖️ Auf die Waage</button> <b class="wout">${c&&c.f.w&&c.kind==='versand'?kg(c.v.w):'–'}</b></div>
+   <div class="sec"><div class="st">2 · Produkt <i class="ie">product – check weight & country!</i></div><div class="plist"><div class="pg">🇩🇪 Deutschland</div>${Object.keys(PROD).filter(k=>PROD[k][4]==='i').map(row).join('')}<div class="pg">🇪🇺 Ausland (EU)</div>${Object.keys(PROD).filter(k=>PROD[k][4]==='e').map(row).join('')}</div>
+   <div class="extras">${Object.keys(EXTRA).map(x=>`<button class="xb ${v('x_'+x)?'on':''}" data-extra="${x}">${v('x_'+x)?'☑':'☐'} ${EXTRA[x][0]} <b>+ ${euro(EXTRA[x][1])}</b></button>`).join('')}</div></div>
+  </div><div class="col">
+   <div class="label"><div class="lt">AN / Empfänger <i class="ie">recipient</i></div>${F('name','Vorname Nachname')}${F('str','Straße Hausnummer')}<div class="lr">${F('plz','PLZ','plz','inputmode="numeric"')}${F('ort','Ort')}</div>${F('land','Land (nur Ausland)')}</div>
+   ${kasse()}</div></div>`;
+ }
+ if(tool==='marken'){
+  h=`<div class="two"><div class="col"><div class="st">Briefmarken <i class="ie">stamps – type how many</i></div><div class="stamps">${STAMPS.map(s=>`<div class="stp"><div class="stamp s_${s[0]}"><b>${euro(s[2]).replace(' €','')}</b><small>€</small></div><div class="sl">${s[1]}<i class="ie">${s[3]}</i></div><label>Anzahl ${F('m_'+s[0],'0','qty','inputmode="numeric"')}</label></div>`).join('')}</div></div><div class="col">${kasse()}</div></div>`;
+ }
+ if(tool==='abholung'){
+  const q=norm(v('search')||'');const sh=c&&c.kind==='abholung'?c.a.shelf:[];
+  const hits=q.length>=2?sh.filter(p=>norm(p.first+' '+p.last+' '+p.nr).includes(q)||norm(p.nr).includes(q.replace(/\s/g,''))):[];
+  h=`<div class="two"><div class="col"><div class="st">1 · Suchen <i class="ie">search the system (name or number)</i></div>${F('search','🔎 Name oder Nummer …','search')}
+   <table class="hits"><tr><th>Name</th><th>Sendungsnr.</th><th>Fach</th></tr>${hits.map(p=>`<tr><td>${esc(p.first+' '+p.last)}</td><td>${esc(p.nr)}</td><td><b>${p.fach}</b></td></tr>`).join('')||`<tr><td colspan="3" class="emp">${q.length>=2?'Nichts gefunden. <i class="ie">Nothing found – check the spelling (ä ö ü ß!)</i>':'Tippen Sie einen Namen. <i class="ie">Type a name.</i>'}</td></tr>`}</table>
+   <div class="st">2 · Paket aus dem Regal holen <i class="ie">take the parcel from the shelf</i></div><div class="shelf">${['A','B','C'].map(r=>[1,2,3,4,5,6].map(n=>{const f=r+n,has=sh.some(p=>p.fach===f);return `<button class="fach ${has?'has':''} ${v('fach')===f?'on':''}" data-fach="${f}">${has?BOX:''}<b>${f}</b></button>`}).join('')).join('')}</div></div>
+   <div class="col"><div class="st">3 · Ausweis / Vollmacht prüfen <i class="ie">check ID / authorisation – look at the counter</i></div><div class="decs"><button class="dec ${v('dec')==='ja'?'on':''}" data-dec="ja">✅ Paket aushändigen<i class="ie">hand it over</i></button><button class="dec no ${v('dec')==='nein'?'on':''}" data-dec="nein">⛔ Nicht aushändigen<i class="ie">refuse</i></button></div>
+   ${v('dec')==='nein'?`<label class="wide">Was sagen Sie dem Kunden? <i class="ie">What do you tell the customer? (Why not? What does he/she need?)</i>${TA('why','Es tut mir leid, …')}</label>`:''}
+   <button class="big" data-submit="1">✅ Fertig</button></div></div>`;
+ }
+ if(tool==='nachsende'){
+  h=`<div class="form"><div class="ft">NACHSENDEAUFTRAG <i class="ie">mail forwarding order</i></div>
+   <label>Name (Vorname Nachname)${F('name','')}</label>
+   <div class="fb"><div class="fbt">Alte Adresse <i class="ie">old</i></div>${F('o_str','Straße Nr.')}<div class="lr">${F('o_plz','PLZ','plz','inputmode="numeric"')}${F('o_ort','Ort')}</div></div>
+   <div class="fb"><div class="fbt">Neue Adresse <i class="ie">new</i></div>${F('n_str','Straße Nr.')}<div class="lr">${F('n_plz','PLZ','plz','inputmode="numeric"')}${F('n_ort','Ort')}</div></div>
+   <div class="lr"><label>Ab (Datum) <i class="ie">from – TT.MM.</i>${F('ab','TT.MM.')}</label><label>Dauer <i class="ie">duration</i><select data-fs="dur"><option value="">–</option><option value="6" ${v('dur')==='6'?'selected':''}>6 Monate · 29,90 €</option><option value="12" ${v('dur')==='12'?'selected':''}>12 Monate · 34,90 €</option></select></label></div>
+   ${kasse()}</div>`;
+ }
+ if(tool==='schaden'){
+  h=`<div class="form"><div class="ft">SCHADENSMELDUNG <i class="ie">damage / loss report</i></div>
+   <div class="lr"><label>Sendungsnummer${F('nr','10 Ziffern','','inputmode="numeric"')}</label><label>Was ist passiert? <i class="ie">what happened?</i><select data-fs="art"><option value="">–</option>${[['kaputt','beschädigt'],['verloren','nicht angekommen'],['spaet','zu spät']].map(o=>`<option value="${o[0]}" ${v('art')===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></label></div>
+   <div class="lr"><label>Inhalt <i class="ie">contents</i>${F('inh','z. B. Buch')}</label><label>Wert in € <i class="ie">value</i>${F('wert','0','','inputmode="decimal"')}</label></div>
+   <label class="wide">Beschreibung (ganze Sätze, ca. 15–25 Wörter) <i class="ie">description – full sentences</i>${TA('txt','Das Paket ist …')}</label>
+   <button class="big" data-submit="1">📨 Meldung abschicken</button></div>`;
+ }
+ if(tool==='auskunft'){
+  h=`<div class="two"><div class="col"><div class="board"><div class="bt">ℹ️ INFO</div>${INFO.map(i=>`<div class="bi">${esc(i[0])}<i class="ie">${esc(i[1])}</i></div>`).join('')}</div></div>
+   <div class="col"><div class="st">Antwort an den Kunden <i class="ie">answer the customer in a full sentence (use “Sie”)</i></div>${TA('ans','Ja, …')}<button class="big" data-submit="1">💬 Antworten</button></div></div>`;
+ }
+ a.innerHTML=(c?'':'<div class="nocust">Kein Kunde am Schalter – Sie können die Formulare anschauen. <i class="ie">No customer – you can look around.</i></div>')+h;
+ a.querySelectorAll('[data-f]').forEach(i=>i.oninput=()=>{if(!G.cur)return;G.cur.f[i.dataset.f]=i.value;if(i.dataset.f==='search')renderHits(i)});
+ a.querySelectorAll('[data-fs]').forEach(s=>s.onchange=()=>{if(G.cur)G.cur.f[s.dataset.fs]=s.value});
+}
+function renderHits(inp){const pos2=inp.selectionStart;renderApp();const i=document.querySelector('[data-f=search]');if(i){i.focus();try{i.setSelectionRange(pos2,pos2)}catch(e){}OSK.target=i}}
+/* ---------- flow ---------- */
+function arrive(kind,opt){const c=makeCustomer(kind,opt);c.waitStart=G.t;G.queue.push(c);G.all.push(c);SFX.doorbell();renderScene();if(G.d===0&&G.all.length===1)hint('Ein Kunde ist da! Klick auf „Der Nächste, bitte!“ <i class="ie">A customer is here – call them.</i>',5000)}
+function callNext(){if(G.cur||!G.queue.length)return;const c=G.queue.shift();c.state='serve';G.cur=c;say('Der Nächste, bitte!',{cat:'tap'});c.mood=c.kind==='schaden'?'angry':'neutral';c.angry=c.kind==='schaden';
+ setTimeout(()=>{if(G&&G.cur===c)speak(c)},900);renderScene();renderApp();}
+function speak(c,slow){say(c.de,{cat:'guest',rate:slow?.72:.9})}
+function doKassieren(){const c=G.cur;if(!c)return;const typed=parseEuro(c.f.bet);if(isNaN(typed)){SFX.bad();hint('Tippen Sie zuerst den Betrag! <i class="ie">Type the amount first (e.g. 7,69).</i>',2500);return}
+ const notes=[5,10,20,50,100];let paid=notes.find(n=>n>c.total+.001)||200;if(Math.random()<.35){const nx=notes[notes.indexOf(paid)+1];if(nx)paid=nx}c.paid=paid;
+ const ok=same(typed,c.total);c.say2=`${ok?'':'Hm, '+euro(typed).replace(' €',' Euro')+'? Okay … '}Bitte schön, hier sind ${zahl(paid)} Euro.`;c.say2en=`${ok?'':'Hm, really? OK… '}Here are ${paid} euros.`;
+ SFX.coin();say(c.say2,{cat:'guest'});renderScene();renderApp();const r=document.querySelector('[data-f=rg]');if(r)r.focus();}
+/* ---------- checking ---------- */
+const canonStr=s=>norm(s).replace(/\bstr\b\.?|str\.(?=\s|\d|$)/g,'strasse').replace(/strasse(\d)/,'strasse $1').replace(/\s+/g,' ');
+function nameChk(typed,first,last){const t=norm(typed).split(/[\s,]+/),L=norm(last),Fi=norm(first);const ok=t.includes(L)&&t.includes(Fi);const near=!ok&&t.some(x=>lev(x,L)<=1);const ascii=ok&&/[äöüß]/.test(last)&&!/[äöüß]/i.test(typed);return {ok,near,ascii}}
+function streetChk(typed,a){return canonStr(typed)===canonStr(a.street+' '+a.nr)}
+function fieldTips(tp,typed,exp,label){if(!typed)return;const r=checkField(typed,exp);if(r.near)tp.push([`Fast! ${label}: <b>${esc(exp)}</b>`,'Nearly – check the spelling.']);if(r.ascii)tp.push([`Schreib <b>${esc(exp)}</b> mit Umlaut / ß (⌨️).`,'Use the umlaut keys.'])}
+function moneyChecks(c,res){const b=parseEuro(c.f.bet);res.push([`Betrag: ${euro(c.total)}`,'amount',same(b,c.total)]);res.push([`Rückgeld: ${c.paid?euro(r2(c.paid-c.total)):'–'}`,'change',!!c.paid&&same(parseEuro(c.f.rg),r2(c.paid-c.total))])}
+function parseDate(s){const n=norm(s);let m=n.match(/(\d{1,2})\s*\.\s*(\d{1,2})/);if(m)return [+m[1],+m[2]-1];m=n.match(/(\d{1,2})\.?\s*(januar|februar|maerz|april|mai|juni|juli|august|september|oktober|november|dezember)/);if(m)return [+m[1],MON.map(norm).indexOf(m[2])];return null}
+const CHECK={
+ versand(c){const V=c.v,f=c.f,res=[],tp=[];const nm=nameChk(f.name,V.R[1],V.R[2]);res.push([`Name: ${V.R[1]} ${V.R[2]}`,'recipient name',nm.ok]);if(nm.near)tp.push([`Fast! Der Name ist <b>${esc(V.R[2])}</b>.`,'Check the spelling.']);if(nm.ascii)tp.push([`<b>${esc(V.R[2])}</b> – mit Umlaut/ß schreiben!`,'Use the umlaut keys.']);
+  res.push([`Straße: ${V.a.street} ${V.a.nr}`,'street + number',streetChk(f.str,V.a)]);fieldTips(tp,(f.str||'').replace(/\s*\d+\s*$/,''),V.a.street,'Straße');
+  res.push([`PLZ: ${V.a.plz}`,'postcode',digits(f.plz)===V.a.plz]);if(digits(f.plz)&&digits(f.plz)!==V.a.plz&&digits(f.plz)===V.a.plz.replace(/^0/,''))tp.push(['Die PLZ beginnt mit <b>0</b> – „null“!','The postcode starts with zero.']);
+  res.push([`Ort: ${V.a.city}`,'city',checkField(f.ort||'',V.a.city).ok]);fieldTips(tp,f.ort,V.a.city,'Ort');
+  if(V.a.land){res.push([`Land: ${V.a.land}`,'country',checkField(f.land||'',V.a.land).ok]);fieldTips(tp,f.land,V.a.land,'Land')}
+  res.push([`Produkt: ${PROD[V.k][0]} ${PROD[V.k][1]} (${V.a.land?'EU':'Deutschland'})`,`product – weight ${kg(V.w)}`,f.prod===V.k]);if(!f.w)tp.push(['Erst wiegen, dann das Produkt wählen!','Weigh first, then pick the product.']);
+  const xs=Object.keys(EXTRA).filter(x=>f['x_'+x]).join(',');res.push([`Extra: ${V.extra?EXTRA[V.extra][0]:'keins'}`,'extra service',xs===V.extra]);
+  moneyChecks(c,res);
+  return {res,tp,raw:`${f.name||''}\n${f.str||''}\n${f.plz||''} ${f.ort||''}${f.land?'\n'+f.land:''}\nProdukt: ${f.prod?PROD[f.prod][0]+' '+PROD[f.prod][1]+' ('+(PROD[f.prod][4]==='e'?'EU':'DE')+')':'–'}${xs?' + '+xs.split(',').map(x=>EXTRA[x][0]).join(', '):''}\nBetrag: ${f.bet||'–'} · Rückgeld: ${f.rg||'–'}`,
+   sample:`${dat(V.R[0])} ${V.R[1]} ${V.R[2]}\n${addrTxt(V.a)}\nGewicht ${kg(V.w)} → ${PROD[V.k][0]} ${PROD[V.k][1]}: ${euro(PROD[V.k][2])}${V.extra?`\n+ ${EXTRA[V.extra][0]}: ${euro(EXTRA[V.extra][1])}`:''}\nDas macht ${euro(c.total)}.${c.paid?` Rückgeld: ${euro(r2(c.paid-c.total))}`:''}`}},
+ marken(c){const f=c.f,res=[],tp=[];STAMPS.forEach(s=>{const want=(c.m.ts.find(t=>t.s===s)||{n:0}).n;const got=+(digits(f['m_'+s[0]])||0);if(want||got)res.push([`${s[1]}: ${want}`,s[3],want===got])});moneyChecks(c,res);
+  if(c.de.includes('Moment'))tp.push(['Achtung: Der Kunde hat sich korrigiert („nicht …, sondern …“)!','Careful: the customer corrected himself (“not …, but …”).']);
+  return {res,tp,raw:STAMPS.filter(s=>f['m_'+s[0]]).map(s=>`${s[1]}: ${f['m_'+s[0]]}`).join('\n')+`\nBetrag: ${f.bet||'–'} · Rückgeld: ${f.rg||'–'}`,sample:c.m.ts.map(t=>`${t.n} × ${t.s[1]} à ${euro(t.s[2])} = ${euro(t.n*t.s[2])}`).join('\n')+`\nDas macht ${euro(c.total)}.${c.paid?` Rückgeld: ${euro(r2(c.paid-c.total))}`:''}`}},
+ abholung(c){const f=c.f,A=c.a,res=[],tp=[];const want=A.mode==='missing'?'nein':'ja';
+  res.push([`Richtiges Fach: ${A.fach}`,'right shelf',f.fach===A.fach]);
+  if(f.fach&&f.fach!==A.fach){const p=A.shelf.find(x=>x.fach===f.fach);if(p)tp.push([`In ${f.fach} liegt das Paket von <b>${esc(p.first+' '+p.last)}</b> (Nr. …${p.nr.slice(-4)}). Vorname UND Nummer prüfen!`,'Check first name AND number.'])}
+  res.push([want==='ja'?'Aushändigen ✓':'Nicht aushändigen – keine Vollmacht!',want==='ja'?(A.mode==='own'?'Own ID – OK':'Authorisation present – OK'):'No authorisation – refuse',f.dec===want]);
+  if(want==='nein'){const t=norm(f.why);res.push(['Erklärung: Vollmacht fehlt','explain: authorisation missing',/vollmacht/.test(t)]);res.push(['Höflich (leider / Es tut mir leid)','polite',/(leider|tut mir leid|entschuldig)/.test(t)]);}
+  return {res,tp,raw:`Fach: ${f.fach||'–'}\nEntscheidung: ${f.dec||'–'}${f.why?'\n„'+f.why+'“':''}`,sample:`${c.first} ${c.last}, Nr. ${A.nr} → Fach ${A.fach}\n${want==='ja'?(A.mode==='own'?'Ausweis = Name auf dem Paket → aushändigen.':'Vollmacht + Ausweis → aushändigen.'):`Keine Vollmacht → nicht aushändigen.\n„Es tut mir leid, aber ohne Vollmacht kann ich Ihnen das Paket leider nicht geben. ${c.anr==='Frau'?'Ihre Nachbarin':'Ihr Nachbar'} muss eine Vollmacht unterschreiben.“`}`}},
+ nachsende(c){const f=c.f,N=c.n,res=[],tp=[];const nm=nameChk(f.name,c.first,c.last);res.push([`Name: ${c.first} ${c.last}`,'name',nm.ok]);if(nm.ascii)tp.push([`<b>${esc(c.last)}</b> – mit Umlaut/ß!`,'Use the umlaut keys.']);if(nm.near)tp.push([`Fast! <b>${esc(c.last)}</b>`,'Check the spelling.']);
+  [['o','Alte','old',N.o],['n','Neue','new',N.n]].forEach(([p,de,en,a])=>{res.push([`${de} Straße: ${a.street} ${a.nr}`,en+' street',streetChk(f[p+'_str'],a)]);res.push([`${de} PLZ: ${a.plz}`,en+' postcode',digits(f[p+'_plz'])===a.plz]);res.push([`${de}r Ort: ${a.city}`,en+' city',checkField(f[p+'_ort']||'',a.city).ok]);fieldTips(tp,f[p+'_ort'],a.city,'Ort')});
+  const dd=parseDate(f.ab);res.push([`Ab: ${String(N.day).padStart(2,'0')}.${String(N.mon+1).padStart(2,'0')}.`,'from date',!!dd&&dd[0]===N.day&&dd[1]===N.mon]);if(!dd&&f.ab)tp.push(['Datum so schreiben: <b>01.03.</b> (Tag.Monat.)','Write the date as day.month.']);
+  res.push([`Dauer: ${N.dur} Monate`,'duration',f.dur===String(N.dur)]);moneyChecks(c,res);
+  return {res,tp,raw:`${f.name||''}\nAlt: ${f.o_str||''}, ${f.o_plz||''} ${f.o_ort||''}\nNeu: ${f.n_str||''}, ${f.n_plz||''} ${f.n_ort||''}\nAb: ${f.ab||'–'} · ${f.dur||'–'} Monate\nBetrag: ${f.bet||'–'} · Rückgeld: ${f.rg||'–'}`,sample:`${c.first} ${c.last}\nAlt: ${N.o.street} ${N.o.nr}, ${N.o.plz} ${N.o.city}\nNeu: ${N.n.street} ${N.n.nr}, ${N.n.plz} ${N.n.city}\nAb: ${String(N.day).padStart(2,'0')}.${String(N.mon+1).padStart(2,'0')}. (${ORD[N.day]} ${MON[N.mon]}) · ${N.dur} Monate\nDas macht ${euro(c.total)}.${c.paid?` Rückgeld: ${euro(r2(c.paid-c.total))}`:''}`}},
+ schaden(c){const f=c.f,S=c.s,res=[],tp=[];const t=norm(f.txt);
+  res.push([`Sendungsnummer: ${S.nr}`,'tracking number',digits(f.nr)===S.nr]);res.push([`Art: ${S.prob==='kaputt'?'beschädigt':'nicht angekommen'}`,'what happened',f.art===S.prob]);
+  res.push([`Inhalt: ${S.inh[1]}`,'contents',S.inh[3].some(k=>norm(f.inh).includes(k))]);res.push([`Wert: ${S.wert} €`,'value',same(parseEuro(f.wert),S.wert)]);
+  res.push(['Beschreibung: Was ist passiert?','description: the problem',S.prob==='kaputt'?/(kaputt|beschaedigt|zerbrochen|zerdrueckt|nass|defekt)/.test(t):/(nicht angekommen|verloren|nicht da|nicht bekommen|nicht erhalten|nicht geliefert|fehlt)/.test(t)]);
+  res.push(['Beschreibung: Inhalt genannt','description: contents',S.inh[3].some(k=>t.includes(k))]);res.push(['Ganze Sätze (mind. 12 Wörter)','full sentences, 12+ words',wc(f.txt)>=12&&/[.!]/.test(f.txt||'')]);
+  tp.push(...tips(f.txt||''));
+  return {res,tp,raw:`Nr: ${f.nr||'–'} · Art: ${f.art||'–'} · Inhalt: ${f.inh||'–'} · Wert: ${f.wert||'–'}\n${f.txt||''}`,sample:`Nr: ${S.nr} · ${S.prob==='kaputt'?'beschädigt':'nicht angekommen'} · ${S.inh[1]} · ${S.wert} €\n${S.prob==='kaputt'?`Das Paket ist beschädigt angekommen. Der Karton war nass und zerdrückt. Im Paket war ${S.inh[0]}. Der Inhalt ist kaputt. Der Wert ist ${S.wert} Euro.`:`Das Paket ist seit drei Wochen nicht angekommen. Im Paket war ${S.inh[0]}. Der Wert ist ${S.wert} Euro. Bitte suchen Sie das Paket.`}`}},
+ auskunft(c){const f=c.f,Q=c.q,t=norm(f.ans),res=[],tp=[];Q.kw.forEach(k=>res.push([k[0],'fact',k[1].some(x=>t.includes(norm(x)))]));
+  res.push(['Ganzer Satz (mind. 5 Wörter)','full sentence',wc(f.ans)>=5]);if(/\b(du|dein|dich|dir)\b/.test(t))tp.push(['Kunden sagt man <b>Sie</b>, nicht du.','Use formal “Sie” with customers.']);
+  tp.push(...tips(f.ans||'').filter(x=>!/30–40/.test(x[0])));
+  return {res,tp,raw:f.ans||'',sample:Q.sample}}
+};
+const wc=s=>(s||'').trim()?(s||'').trim().split(/\s+/).length:0;
+function tips(raw){const n=norm(raw),out=[];
+ if(/\bweil (ich|wir|er|sie|es) (habe|bin|kann|muss|hat|ist|will)\b/.test(n))out.push(['Nach <b>weil</b> kommt das Verb ans Ende.','After “weil” the verb goes to the end.']);
+ const low=raw.match(/\b(paket|karton|brief|inhalt|wert|euro|samstag|sonntag|tage|werktage|uhr|kilo|nummer)\b/g);if(low)out.push([`Nomen schreibt man groß: <b>${[...new Set(low)].slice(0,3).map(w=>w[0].toUpperCase()+w.slice(1)).join(', ')}</b>`,'Nouns start with a capital letter.']);
+ if(/(ae|oe|ue)/.test(raw)&&!/[äöüß]/.test(raw)&&/(fuer|moechte|koennen|muessen|ueber|zurueck|beschaedigt|zerdrueckt|oeffn)/i.test(raw))out.push(['Benutze die Umlaute: für, beschädigt, geöffnet … (⌨️)','Use the umlaut keys.']);
+ return out}
+function submit(){const c=G.cur;if(!c)return;const tool=G.tool;let R;
+ if(tool!==c.kind){R={res:[[`Richtiges Formular: ${KIND[c.kind][0]} ${KIND[c.kind][1]}`,`right form: ${KIND[c.kind][2]}`,false]],tp:[[`Der Kunde wollte <b>${KIND[c.kind][1]}</b>, nicht ${KIND[tool][1]}. Hören Sie noch mal genau hin!`,'Listen again – which service did the customer want?']],raw:`(${KIND[tool][1]})`,sample:CHECK[c.kind](c).sample}}
+ else R=CHECK[tool](c);
+ const ok=R.res.filter(r=>r[2]).length,rat=ok/R.res.length;let p=tool!==c.kind?0:rat>=.95?3:rat>=.75?2:rat>=.45?1:0;if(c.reveal)p=Math.max(0,p-1);
+ c.pts=p;c.state='done';c.mood=p>=2?'happy':p===1?'neutral':'angry';
+ c.bye=p>=2?pick(['Vielen Dank! Schönen Tag noch!','Super, danke schön!','Toll, danke! Tschüss!']):p===1?'Hm … na gut. Tschüss.':'Das ist ja nicht zu glauben! Auf Wiedersehen!';
+ say(c.bye,{cat:'guest'});p>=2?SFX.happy():SFX.bad();if(tool===c.kind&&(c.kind==='versand'||c.kind==='nachsende'||c.kind==='schaden'))SFX.stamp();
+ c.review={res:R.res.map(r=>({de:r[0],en:r[1],ok:r[2]})),raw:R.raw,sample:R.sample,tp:R.tp,p};renderScene();$('#hpts')&&($('#hpts').textContent=pts());
+ setTimeout(()=>showReview(c),500);
+}
+function showReview(c){
+ const R=c.review;G.paused=true;
+ $('#modal').innerHTML=`<div class="mbox review"><div class="stars">${[0,1,2].map(i=>`<span>${i<R.p?'★':'☆'}</span>`).join('')}</div><h2>${['Oje!','Okay!','Gut gemacht!','Perfekt!'][R.p]} <small class="byeq">„${esc(c.bye||'')}“</small></h2>
+ <div class="rv"><div class="rcol"><h3>Bewertung <i class="ie">checklist</i></h3>${R.res.map(r=>`<div class="ck ${r.ok?'ok':'no'}">${r.ok?'✅':'❌'} ${esc(r.de)}<i class="ie">${esc(r.en)}</i></div>`).join('')}
+ ${R.tp.length?`<h3>Tipps</h3>${R.tp.map(x=>`<div class="tip">💡 ${x[0]}<i class="ie">${esc(x[1])}</i></div>`).join('')}`:''}</div>
+ <div class="rcol"><h3>Ihre Eingabe <i class="ie">what you entered</i></h3><pre class="yt">${esc(R.raw)||'—'}</pre><h3>Lösung <i class="ie">solution</i></h3><pre class="ml">${esc(R.sample)}</pre><h3>Der Kunde hat gesagt <i class="ie">what the customer said</i></h3><div class="said">„${esc(c.de)}“<i class="ie">${esc(c.en)}</i></div><button class="mini3" id="rsay">🔊 Nochmal hören</button></div></div>
+ <div class="cbtns"><button class="big" id="rok">Weiter ▶</button></div></div>`;$('#modal').classList.add('on');
+ $('#modal').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='rsay'){say(c.de,{cat:'tap',rate:.85});return}if(b.id==='rok'){$('#modal').classList.remove('on');$('#modal').onclick=null;G.paused=false;if(G.cur===c){G.cur=null;speechSynthesis&&speechSynthesis.cancel&&speechSynthesis.cancel()}renderScene();renderApp();hud()}};
+}
+/* ---------- input ---------- */
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;if(b.closest('#hud,#screen,#scene'))SFX.click();
+ if(G&&!G.paused){const c=G.cur;
+  if(b.id==='next'){callNext();return}
+  if(b.dataset.tool){G.tool=b.dataset.tool;renderTabs();renderApp();return}
+  if(b.id==='brep'||b.id==='bslow'){if(c)speak(c,b.id==='bslow');return}
+  if(b.id==='bshow'){if(c&&!c.reveal){c.reveal=true;renderScene()}return}
+  if(b.id==='calm'){const w=G.queue.find(x=>!x.calmed);if(w){w.calmed=1;w.waitStart+=G.D.pat*.4;say('Einen Moment, bitte! Sie sind gleich dran.',{cat:'tap'});hint('Die Kunden warten noch ein bisschen. <i class="ie">The customers will wait a little longer.</i>',2000)}else{SFX.bad();hint('Das hilft jetzt nicht mehr. <i class="ie">That doesn’t work twice.</i>',2000)}return}
+  if(!c){if(b.closest('#app')&&(b.dataset.submit||b.id==='kassieren'||b.id==='wiegen')){SFX.bad();hint('Rufen Sie zuerst einen Kunden! <i class="ie">Call a customer first.</i>',2000)}return}
+  if(b.id==='wiegen'){if(c.kind!=='versand'){SFX.bad();hint('Dieser Kunde hat nichts zu wiegen. <i class="ie">Nothing to weigh.</i>',2000);return}c.f.w=1;SFX.scale();renderScene();renderApp();return}
+  if(b.dataset.prod){c.f.prod=b.dataset.prod;SFX.pop();renderApp();return}
+  if(b.dataset.extra){c.f['x_'+b.dataset.extra]=!c.f['x_'+b.dataset.extra];SFX.pop();renderApp();return}
+  if(b.dataset.fach){c.f.fach=b.dataset.fach;SFX.drop();renderApp();return}
+  if(b.dataset.dec){c.f.dec=b.dataset.dec;SFX.pop();renderApp();renderScene();return}
+  if(b.id==='kassieren'){doKassieren();return}
+  if(b.dataset.submit){submit();return}
+ }
+ if(b.id==='hpause'){pauseMenu();return}
+ if(b.id==='hsnd'||b.id==='tsnd'){SAVE.sound=!SAVE.sound;save();ac();G?hud():title();return}
+ if(b.id==='hmus'||b.id==='tmus'){setMusic(!SAVE.music);G?hud():title();return}
+ if(b.id==='hen'||b.id==='ten'){SAVE.en=!SAVE.en;save();document.body.classList.toggle('en',SAVE.en);G?hud():title();return}
+});
+/* ---------- loop ---------- */
+function loop(ts){if(!G||G.ended)return;requestAnimationFrame(loop);const dt=last?Math.min(.1,(ts-last)/1000):0;last=ts;if(G.paused)return;G.t+=dt;
+ const P=G.D.plan;while(G.planI<P.length&&G.t>=P[G.planI][0]){arrive(P[G.planI][1],P[G.planI][2]);G.planI++}
+ let left=null;G.queue.forEach(c=>{c.pat=Math.max(0,1-(G.t-c.waitStart)/G.D.pat);if(c.pat<=0)left=c});
+ if(left){G.queue.splice(G.queue.indexOf(left),1);left.state='left';left.pts=0;SFX.angry();say('Das dauert mir zu lange! Tschüss!',{cat:'guest'});hint('Ein Kunde ist gegangen – zu lange gewartet! <i class="ie">A customer left – waited too long.</i>',3000);renderScene();hud()}
+ if(Math.floor(G.t*2)!==G._q){G._q=Math.floor(G.t*2);renderQueue()}
+ if(G.planI>=P.length&&!G.queue.length&&!G.cur&&!$('#modal').classList.contains('on'))endDay();
+}
+let hintT;function hint(h,ms){const el=$('#hint');el.innerHTML=h;el.classList.add('on');clearTimeout(hintT);hintT=setTimeout(()=>el.classList.remove('on'),ms||3000)}
+function pauseMenu(){if(!G)return;G.paused=true;$('#modal').innerHTML=`<div class="mbox small"><h2>Pause ☕</h2><button class="big" id="pr">▶ Weiter</button><button class="big ghost" id="pq">🚪 Beenden</button></div>`;$('#modal').classList.add('on');$('#modal').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='pr'){$('#modal').classList.remove('on');G.paused=false}if(b.id==='pq'){$('#modal').classList.remove('on');G.ended=true;G=null;title()}}}
+function confetti(){const cs=['#ff7aa2','#ffd43b','#5cc28a','#4a8fe0','#ff9d2e','#9b6bff'];for(let i=0;i<80;i++){const c=document.createElement('i');c.className='conf';c.style.left=Math.random()*100+'vw';c.style.background=pick(cs);c.style.animationDelay=Math.random()*.6+'s';c.style.animationDuration=1.5+Math.random()*1.3+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),3500)}}
+function endDay(){
+ G.ended=true;const d=G.d,max=G.D.plan.length*3,p=pts();const r=p/max;const st=r>=.8?3:r>=.6?2:r>=.35?1:0;if(st>(SAVE.stars[d]||0))SAVE.stars[d]=st;save();if(st>=2){confetti();SFX.fanfare()}[0,1,2].forEach(i=>{if(i<st)setTimeout(()=>SFX.star(i),300+i*250)});
+ $('#modal').innerHTML=`<div class="mbox end"><div class="stars">${[0,1,2].map(i=>`<span style="animation-delay:${i*.25}s">${i<st?'★':'☆'}</span>`).join('')}</div><h2>Feierabend! 📮</h2><i class="ie">The post office is closed</i>
+ <div class="es"><div><b>${p}/${max}</b><span>Punkte</span></div><div><b>${G.all.filter(c=>c.state==='done'&&c.pts>=2).length}/${G.all.length}</b><span>Kunden zufrieden</span></div></div>
+ <div class="tsum2">${G.all.map(c=>`<div>${KIND[c.kind][0]} ${esc(KIND[c.kind][1])} <b>${c.state==='left'?'– gegangen 😠':'⭐'.repeat(c.pts)+'☆'.repeat(3-c.pts)}</b></div>`).join('')}</div>
+ <div class="cbtns"><button class="big ghost" id="eagain">🔁 Nochmal</button>${d<DAYS.length-1?`<button class="big" id="enext">Tag ${d+2} →</button>`:''}<button class="big ghost" id="emap">🗺️ Tage</button></div></div>`;$('#modal').classList.add('on');
+ $('#modal').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('#modal').classList.remove('on');$('#modal').onclick=null;if(b.id==='eagain')preDay(d);if(b.id==='enext')preDay(d+1);if(b.id==='emap')title()};
+}
+function unlocked(d){return d===0||(SAVE.stars[d-1]||0)>=1}
+const CLERK={skin:'#ffd9b8',hair:'#6b3e26',style:'long',shirt:'#ffcc00',glasses:false};
+function title(){
+ G=null;$('#scene').innerHTML='';$('#hud').innerHTML='';$('#modal').classList.remove('on');document.body.classList.toggle('en',!!SAVE.en);
+ $('#screen').innerHTML=`<div class="ttl"><a class="back" href="../">← Regal</a><div class="logo"><div class="chef">${person(CLERK,'happy')}</div><div><div class="lt1">Nikkis</div><div class="lt2 post">Postamt</div><div class="lsub">Zuhören, tippen, kassieren – Deutsch am Schalter!<i class="ie">Listen, type, take payment – German at the post office counter. Trains A2 Hören + Schreiben.</i></div></div></div>
+ <div class="trow"><div class="tset"><button class="hb" id="tsnd">${SAVE.sound?'🔊':'🔇'} Geräusche</button><button class="hb ${SAVE.music?'on':''}" id="tmus">🎵 Musik</button><button class="hb ${SAVE.en?'on':''}" id="ten">EN Untertitel</button></div></div>
+ <div class="days">${DAYS.map((D,i)=>`<button class="dcard ${unlocked(i)?'':'lockd'}" data-day="${i}" style="--sky:${D.col}"><div class="dn">Tag ${i+1}</div><div class="dt">${esc(D.de)}</div><i class="ie">${esc(D.en)}</i><div class="dico">${D.plan.map(p=>KIND[p[1]][0]).join(' ')}</div><div class="dst">${unlocked(i)?[0,1,2].map(s=>s<(SAVE.stars[i]||0)?'★':'☆').join(''):'🔒 1 ★ an Tag '+i}</div></button>`).join('')}</div>
+ <div class="how"><b>So geht's:</b> Kunden stellen sich an – „Der Nächste, bitte!“. Hören Sie zu: Was will der Kunde? Wählen Sie oben das richtige Formular (Versand, Briefmarken, Abholung, Nachsendeauftrag, Schaden, Auskunft). Namen werden buchstabiert, Postleitzahlen Ziffer für Ziffer. Dann kassieren und Rückgeld eintippen. Wer zu lange wartet, geht! ⌨️ Tastatur mit ä ö ü ß.<i class="ie">Customers queue up. Listen: what do they want? Pick the right form at the top. Names are spelled, postcodes read digit by digit. Then take payment and type the change. If people wait too long, they leave! On-screen keyboard with ä ö ü ß.</i></div></div>`;
+ $('#screen').classList.add('on');
+}
+$('#screen').addEventListener('click',e=>{const b=e.target.closest('[data-day]');if(b&&unlocked(+b.dataset.day)){ac();preDay(+b.dataset.day)}else if(b)SFX.bad();const s=e.target.closest('[data-sayt]');if(s)say(s.dataset.sayt,{cat:'tap'});if(e.target.closest('#go')){$('#screen').classList.remove('on');newGame(+e.target.closest('#go').dataset.d)}});
+function chip(de,en){return `<button class="wchip" data-sayt="${esc(de)}"><b>${esc(de)}</b><i>${esc(en)}</i></button>`}
+function preDay(d){
+ const D=DAYS[d];G=null;$('#scene').innerHTML='';$('#hud').innerHTML='';
+ const W=[['Der Nächste, bitte!','Next, please!'],['das Paket / das Päckchen','parcel / small parcel'],['der Brief / der Umschlag','letter / envelope'],['die Briefmarke','stamp'],['das Einschreiben','registered mail'],['die Postleitzahl (PLZ)','postcode'],['der Empfänger','recipient'],['die Sendungsnummer','tracking number'],['abholen','to pick up'],['der Ausweis','ID card'],['die Vollmacht','written authorisation'],['der Nachsendeauftrag','mail forwarding order'],['umziehen','to move house'],['beschädigt / kaputt','damaged / broken'],['Das macht … Euro.','That comes to … euros.'],['das Rückgeld','change']];
+ $('#screen').innerHTML=`<div class="pre"><div class="ptop"><button class="back" onclick="title()">← Tage</button><h1>Tag ${d+1}: ${esc(D.de)}</h1><i class="ie">${esc(D.en)}</i></div>
+ <div class="chalk wb"><div class="ct">Wörter am Schalter</div><div class="ce ie">Counter words – tap to hear</div><div class="ew">${W.map(w=>chip(w[0],w[1])).join('')}</div></div>
+ <div class="tips">${['💡 Heute mit Text zum Mitlesen. Briefmarken, Pakete in Deutschland, eine Frage und eine Abholung.<i class="ie">Transcripts are on today. Stamps, parcels within Germany, a question and a pick-up.</i>','💡 Neu: Pakete ins Ausland (Land eintippen!), Abholung mit Vollmacht und ein Nachsendeauftrag.<i class="ie">New: parcels abroad (type the country!), pick-up with authorisation, mail forwarding.</i>','💡 Ab heute ohne Text – nur hören! Wütende Kunden mit kaputten Paketen. Und: ohne Vollmacht kein Paket! Achtung, manche Kunden korrigieren sich.<i class="ie">No transcripts from today – listen only! Angry customers. No authorisation, no parcel. Some customers correct themselves.</i>','💡 Weihnachtsstress: viele Kunden, wenig Geduld. Benutzen Sie „🙏 Einen Moment, bitte!“.<i class="ie">Christmas rush: many customers, little patience. Use “One moment, please!”.</i>'][d]}</div>
+ <button class="big go" id="go" data-d="${d}">Schalter öffnen! 📮</button></div>`;$('#screen').classList.add('on');
+}
+window.__P={get G(){return G},DAYS,newGame,makeCustomer,CHECK,callNext,PROD,norm,parseEuro};
+OSK.onchange=layout;layout();OSK.init();title();
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
