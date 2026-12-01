@@ -352,6 +352,22 @@ u.hw{text-decoration:none;background:var(--hl);border-radius:6px;padding:0 3px}
 .tbt th{background:var(--pur2);color:var(--pur);font-size:12px}.tbt td{font-size:15px}.tbt tr.exr td{border-top:0;padding-top:0;padding-bottom:10px;background:light-dark(#fcfaff,#231d38)}.tbt tr.exr .s{font-size:15px}.tbt tr.exr .t2{font-size:13px;color:var(--mute)}.tsein{color:var(--pur)}.tsub{font-size:12px;color:var(--mute);margin-top:2px;font-weight:400}.tbt tr.gstart td{border-top:2px solid var(--pur)}
 .noen .tbt tr.exr .t2{visibility:hidden}
 .tbt tr.exr td>div{position:sticky;left:8px;max-width:calc(100vw - 70px)}
+
+/* ===== hover drawer: table of contents slides in from the left on desktop ===== */
+@media (min-width:900px){
+ .app,.app.full,.app.dmin,.app.dwide{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}
+ .app.full{grid-template-columns:minmax(0,1fr)}
+ .app.dmin{grid-template-columns:minmax(0,1fr) 52px}
+ .app.dwide{grid-template-columns:minmax(0,.75fr) minmax(0,1.5fr)}
+ .listpane{margin-left:34px!important}
+ .app.full .detail{margin-left:34px}
+ nav.side{position:fixed;left:0;top:76px;bottom:12px;width:260px;z-index:40;margin:0!important;transform:translateX(calc(-100% - 20px));transition:transform .28s cubic-bezier(.3,1.2,.5,1),box-shadow .28s;box-shadow:none;background:light-dark(rgba(255,255,255,.96),rgba(39,32,64,.97))!important;border-radius:0 24px 24px 0!important}
+ body.navopen nav.side{transform:none;box-shadow:12px 0 40px rgba(138,92,214,.22)}
+ .tocedge{position:fixed;left:0;top:76px;bottom:12px;width:30px;z-index:39;display:flex;align-items:center;justify-content:center;cursor:pointer;border:0;background:transparent;padding:0}
+ .tocedge span{writing-mode:vertical-rl;transform:rotate(180deg);background:var(--pur);color:#fff;font-weight:800;font-size:13px;letter-spacing:.08em;padding:14px 6px;border-radius:0 14px 14px 0;box-shadow:0 6px 18px rgba(138,92,214,.3);transition:opacity .2s}
+ body.navopen .tocedge span{opacity:0}
+}
+@media (max-width:899px){.tocedge{display:none}}
 </style>
 </head>
 <body><div class="bubbles" aria-hidden="true"><i style="left:6%;width:46px;height:46px;background:rgba(197,160,255,.45)"></i><i style="left:28%;width:24px;height:24px;background:rgba(255,170,150,.5);animation-delay:-5s"></i><i style="left:52%;width:60px;height:60px;background:rgba(140,200,255,.4);animation-delay:-9s;animation-duration:20s"></i><i style="left:74%;width:20px;height:20px;background:rgba(197,160,255,.5);animation-delay:-2s"></i><i style="left:90%;width:36px;height:36px;background:rgba(255,190,170,.45);animation-delay:-12s;animation-duration:18s"></i></div>
@@ -363,7 +379,7 @@ u.hw{text-decoration:none;background:var(--hl);border-radius:6px;padding:0 3px}
  <button class="en" id="en" aria-pressed="true" aria-label="Englisch ein/aus">English <span class="sw"></span></button>
 </header>
 <div class="tabs" id="tabs" role="tablist"></div>
-<nav class="side" id="side" aria-label="Bereiche"></nav>
+<button class="tocedge" id="tocedge" type="button" aria-label="Inhalt öffnen · open table of contents" aria-controls="side" aria-expanded="false"><span>☰ INHALT · MENU</span></button><nav class="side" id="side" aria-label="Bereiche"></nav>
 <section class="listpane" aria-label="Liste">
  <div class="ph"><h1 id="title"></h1><div class="sub" id="sub"></div><div class="chips" id="chips"></div></div>
  <div class="cnt" id="cnt"></div>
@@ -996,6 +1012,17 @@ document.addEventListener('input',e=>{if(e.target.dataset&&e.target.dataset.swt)
 document.addEventListener('submit',e=>{if(e.target.id==='qf'){e.preventDefault();check()}});
 let qt;$('#q').addEventListener('input',e=>{clearTimeout(qt);qt=setTimeout(()=>{state.q=e.target.value;list()},120)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#detail').classList.remove('open')});
+
+// hover drawer for the table of contents (desktop)
+{const side=document.getElementById('side'),edge=document.getElementById('tocedge');let tm;
+ const open=()=>{clearTimeout(tm);document.body.classList.add('navopen');edge.setAttribute('aria-expanded','true')};
+ const close=(d)=>{clearTimeout(tm);tm=setTimeout(()=>{document.body.classList.remove('navopen');edge.setAttribute('aria-expanded','false')},d??260)};
+ edge.addEventListener('mouseenter',open);side.addEventListener('mouseenter',open);
+ edge.addEventListener('mouseleave',()=>close());side.addEventListener('mouseleave',()=>close());
+ edge.addEventListener('click',()=>document.body.classList.contains('navopen')?close(0):open());
+ side.addEventListener('focusin',open);side.addEventListener('focusout',e=>{if(!side.contains(e.relatedTarget))close()});
+ side.addEventListener('click',e=>{if(e.target.closest('button[data-sec]'))close(150)});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')close(0)});}
 setEN(store.en!==false);applySize();render();
 if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude|claudeusercontent/.test(location.host)){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
 }
