@@ -201,11 +201,11 @@ body.off .stat .en,body.off .filter .en,body.off .gbtn.ghost .en{color:var(--mut
 <div>
 <h1><span class="w">Ein</span> <span class="w" style="animation-delay:.1s">Regal</span> <span class="w" style="animation-delay:.2s">voller</span> <span class="w" style="animation-delay:.3s;--a2c:1;color:var(--a2)">Deutsch.</span></h1>
 <p class="lead">Jedes Werkzeug ist ein Buch – tipp eins an und zieh es heraus!<br><span class="en">Every tool is a book – tap one to pull it out!</span></p>
-<div class="stats"><span class="stat"><b id="days">–</b> Tage bis A2 <span class="en">days to the exam</span></span><button class="stat datebtn" id="datebtn" type="button" aria-label="Prüfungsdatum ändern · change exam date">📅 <span id="datelbl">16.01.2027</span> <span class="en">ändern · edit</span></button><input type="date" id="dateinp" class="dateinp" aria-label="Prüfungsdatum · exam date" hidden><span class="stat"><b id="nbooks">19</b> Bücher <span class="en">books</span></span></div>
+<div class="stats"><span class="stat"><b id="days">–</b> Tage bis A2 <span class="en">days to the exam</span></span><button class="stat datebtn" id="datebtn" type="button" aria-label="Prüfungsdatum ändern · change exam date">📅 <span id="datelbl">30.01.2027</span> <span class="en">ändern · edit</span></button><input type="date" id="dateinp" class="dateinp" aria-label="Prüfungsdatum · exam date" hidden><span class="stat"><b id="nbooks">19</b> Bücher <span class="en">books</span></span></div>
 </div>
 <a class="big" href="a2/" aria-label="Deutsch A2 öffnen – Goethe-Prüfung">
 <span class="page p2" aria-hidden="true"></span><span class="page p1" aria-hidden="true"></span>
-<span class="cover"><span class="tag">NEU · BAND 2</span><span class="t">Deutsch<br>A2</span><span style="font-size:14px">Goethe-Prüfung am <span id="bigdate">16. Januar 2027</span><br><span style="font-style:italic;opacity:.85">everything for the A2 exam</span></span><span class="go">Aufschlagen → open</span></span>
+<span class="cover"><span class="tag">NEU · BAND 2</span><span class="t">Deutsch<br>A2</span><span style="font-size:14px">Goethe-Prüfung am <span id="bigdate">30. Januar 2027</span><br><span style="font-style:italic;opacity:.85">everything for the A2 exam</span></span><span class="go">Aufschlagen → open</span></span>
 <span class="ribbon" aria-hidden="true"></span>
 <span class="spark" style="top:-10px;left:20px" aria-hidden="true"></span><span class="spark" style="top:40px;right:-14px;animation-delay:.8s" aria-hidden="true"></span><span class="spark" style="bottom:20px;left:-12px;animation-delay:1.6s" aria-hidden="true"></span>
 </a>
@@ -274,7 +274,7 @@ document.getElementById('q').addEventListener('input',render);
 document.querySelectorAll('.filter').forEach(f=>f.addEventListener('click',()=>{filter=f.dataset.f;document.querySelectorAll('.filter').forEach(x=>x.classList.toggle('active',x===f));render()}));
 render();
 // countdown
-let EXAM=LS.get('hubExam','2027-01-16');
+let EXAM=LS.get('hubExam','2027-01-30');
 function showDate(){const dt=new Date(EXAM+'T09:00:00');const d=Math.max(0,Math.ceil((dt-new Date())/864e5));document.getElementById('days').textContent=d;
  document.getElementById('datelbl').textContent=dt.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric'});
  document.getElementById('bigdate').textContent=dt.toLocaleDateString('de-DE',{day:'numeric',month:'long',year:'numeric'})}
